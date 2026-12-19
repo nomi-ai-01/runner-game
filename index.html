@@ -8,6 +8,25 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <title>Trackoo</title>
+    <script>
+/* v142: a phone whose Chrome is in "Desktop site" mode (or zoomed out) shows the page ~980 px wide, so the whole UI looked tiny.
+   --uiz scales the UI back up to what a normal ~412 px phone shows. 1 on a normal phone / PC. */
+(function () {
+  function fit() {
+    var f = 1;
+    try {
+      var w = window.innerWidth, h = window.innerHeight;
+      var touch = (navigator.maxTouchPoints || 0) > 0;
+      if (touch && w > 520 && h / w > 1.45) f = Math.min(3, Math.max(1, w / 412));
+    } catch (e) {}
+    document.documentElement.style.setProperty('--uiz', f.toFixed(3));
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+})();
+</script>
+
     <style>
       :root { --gold:#ffc857; --red:#e63946; --navy:#16304f; }
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -1043,7 +1062,7 @@ body.stage-on #heroCard{transform:scale(.68);transform-origin:right bottom}
 </style>
 
 <style>/* v97 compact UI */
-#hud > *, #menu > *, #pause > *, #over > *, #daily > * { zoom:.75; }
+#hud > *, #menu > *, #pause > *, #over > *, #daily > * { zoom:calc(.75 * var(--uiz, 1)); }
 #menu#menu button, #pause button, #over button, #daily button, #hud button { min-width:59px; min-height:59px; }
 #power, #shield { left:14px !important; right:auto !important; }
 #shield { top:calc(max(14px, env(safe-area-inset-top)) + 110px) !important; }
@@ -1258,7 +1277,7 @@ body #menu.page-heroes #heroCard #heroTitle{font-size:clamp(13px,4.2vw,17px) !im
       })();
     </script>
     <script type="module" src="./src/main.ts"></script>
-  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v141</div>
+  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v142</div>
   <div id="creditsBox" hidden role="dialog" aria-label="Credits">
 <div class="cr-in"><h2>Credits</h2>
 <p>3D models from Sketchfab, CC BY 4.0 unless marked. Some were made smaller for this game.</p>
@@ -1274,8 +1293,9 @@ body #menu.page-heroes #heroCard #heroTitle{font-size:clamp(13px,4.2vw,17px) !im
 #creditsBox button{min-height:44px;border-radius:12px;border:2px solid #bfe8ff;background:#1250c0;color:#fff;font-weight:900}
 
 /* v114: smaller in-run HUD; long hero names stay inside the card */
-#hudRight,#power,#shield{zoom:.75}
-#pauseBtn{zoom:.85;min-width:52px;min-height:52px}
+#hudRight,#power,#shield{zoom:calc(.75 * var(--uiz, 1))}
+#xbar{zoom:calc(1 + (var(--uiz, 1) - 1) * .75)}
+#pauseBtn{zoom:calc(.85 * var(--uiz, 1));min-width:52px;min-height:52px}
 #charName{font-size:18px !important;letter-spacing:0 !important;max-width:100%;white-space:nowrap}
 
 /* v115: ALL in-run timers on the left under the pause button (shield no longer floats on the right); shield icon is a transparent glossy icon, not a square picture */
