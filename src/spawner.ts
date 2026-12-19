@@ -15,7 +15,8 @@ export type TrainStyle = 'passenger' | 'freight' | 'poly' | 'hs' | 'br' | 'lhb';
 // Player feet sit C.FLOOR_Y above that root, so convert once at the boundary.
 const roofRootY = (roofWorldY: number) => roofWorldY - C.FLOOR_Y;
 const ROOF_STEP = 1.2; // a roof up to this much higher than the feet is stepped onto, never a crash
-const ROOF_CATCH = 0.45; // v143: was 1.9: the runner no longer slides onto the next train by himself, he must jump.  // a runner who comes from a roof / ramp / sneakers jump is caught by the next roof if his feet are at most this far below it (crossing a gap between two trains)
+const ROOF_CATCH = 1.2; // must reach down to roofTop() (= roof - ROOF_STEP): a smaller value left a dead zone where the runner neither hit nor stood on the train (fell INTO it)
+// // v143: was 1.9: the runner no longer slides onto the next train by himself, he must jump.  // a runner who comes from a roof / ramp / sneakers jump is caught by the next roof if his feet are at most this far below it (crossing a gap between two trains)
 const ROOF_CLEAR = 0.05; // feet rest a hair above the roof so they never sink into it
 // Low city skate decks are only 1.2 m high: use their real walkable surface as
 // the collision ceiling. The old 2.3 m minimum made a jump onto/over the deck

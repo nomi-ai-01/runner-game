@@ -1545,7 +1545,7 @@ export class Game {
       if (this.skyFall) {
         const down = this.player.y <= this.player.floorY + 0.05;
         const clear = !this.spawner.collides(this.player.x, this.player.y, this.player.hitHeight);
-        if (down && clear) { this.skyFall = false; this.invuln = Math.max(this.invuln, 1.2); }
+        if (down && clear) { this.skyFall = false; this.player.skyLand = false; this.invuln = Math.max(this.invuln, 1.2); }
         else this.invuln = Math.max(this.invuln, 0.5);
       }
       this.player.setBlink(this.invuln > 0.35, this.elapsed); // hide-and-seek blink while protected (after a hoverboard / bike crash, revive)
@@ -1732,6 +1732,7 @@ export class Game {
     if (silent) this.boostF = 1;
     this.player.setRide(null);
     this.skyFall = !silent && p?.type === 'jetpack';
+    this.player.skyLand = this.skyFall;
     if (!silent && p?.type === 'jetpack') this.spawner.clearOverhead(-(Math.max(this.speed, 12) * 1.4 + 10)); // v117: fall from 19 m takes ~1.2 s: no beams in the landing zone
     if (p && !silent && p.type !== 'magnet' && p.type !== 'double' && p.type !== 'sneakers') this.invuln = Math.max(this.invuln, p.type === 'jetpack' ? 1.6 : 1.0); // safe landing
   }

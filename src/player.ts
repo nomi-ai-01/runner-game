@@ -159,6 +159,8 @@ export class Player {
   private jetpackBlend = 0;
   /** sneakers power-up: jump velocity multiplier */
   jumpBoost = 1;
+  private flyHands: { bone: THREE.Bone; bind: THREE.Quaternion; w: number }[] = [];
+  private flyHandBlend = 0;
   private jetpackBones: { bone: THREE.Bone; offset: THREE.Quaternion; bind: THREE.Quaternion; absolute: boolean }[] = [];
   /** upper-back bone + its bind pose (in `visual` space): the jetpack follows it, so it stays on the back in every pose (flying included) */
   private jetMount?: { bone: THREE.Object3D; bindQ: THREE.Quaternion; bindPos: THREE.Vector3 };
@@ -256,13 +258,15 @@ export class Player {
    */
   previousSupport() {
     if (this.floorY > 0) return this.floorY;
-    return this.roofCtx || this.hover > 0 || this.jumpBoost > 1 ? 1 : 0;
+    return this.roofCtx || this.hover > 0 || this.jumpBoost > 1 || this.skyLand ? 1 : 0;
   }
   /** Root-space support height: world surface height minus C.FLOOR_Y (the model's calibrated sole offset). */
   floorY = 0;
   private procSlide = false;
   /** jetpack: height to fly at (0 = not flying) */
   hover = 0;
+  /** v143: true from the end of the jetpack until the runner is down: a roof below catches him (he used to fall INTO the train) */
+  skyLand = false;
   private rideObj?: THREE.Object3D;
   setRideVisible(v: boolean) {
     if (this.rideObj) this.rideObj.visible = v;
@@ -579,6 +583,14 @@ export class Player {
       if (existing) existing.offset.multiply(offset);
       else this.jetpackBones.push({ bone, offset, bind: bone.quaternion.clone(), absolute });
     };
+    // v143: the Fly clip bends / twists the wrists: forearms and hands are pulled back towards their straight bind pose while flying
+    this.flyHands = [];
+    for (const side of ['Left', 'Right']) {
+      for (const [part, w] of [['ForeArm', 0.9], ['Hand', 1]] as const) {
+        const b = root.getObjectByName(`mixamorig${side}${part}`) ?? root.getObjectByName(`mixamorig:${side}${part}`);
+        const bb = b as THREE.Bone | undefined; if (bb?.isBone) this.flyHands.push({ bone: bb, bind: bb.quaternion.clone(), w });
+      }
+    }
     const X = new THREE.Vector3(1, 0, 0);
     const Y = new THREE.Vector3(0, 1, 0);
     const Z = new THREE.Vector3(0, 0, 1);
@@ -655,6 +667,8 @@ export class Player {
   }
 
   private applyJetpackPose(dt: number) {
+    this.flyHandBlend += (((this.hover > 0 && this.alive) ? 1 : 0) - this.flyHandBlend) * (1 - Math.exp(-dt * 8));
+    if (this.flyHandBlend > 0.001) for (const h of this.flyHands) h.bone.quaternion.slerp(h.bind, h.w * this.flyHandBlend);
     const target = this.hover > 0 && this.alive && !this.actions.fly ? 1 : 0; // no procedural pose when a real clip plays
     this.jetpackBlend += (target - this.jetpackBlend) * (1 - Math.exp(-dt * 5.5));
     if (this.jetpackBlend < 0.001) {
