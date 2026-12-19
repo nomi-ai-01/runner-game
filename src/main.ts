@@ -34,10 +34,12 @@ const loading = document.getElementById('loading')!;
 const bar = document.getElementById('loadbar')!;
 
 // offline support: a service worker caches the game after the first visit
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('[SW] register failed', e));
-  });
+// v142: registered later (see registerSw below): its 31 MB offline download used to compete with the game's own files on slow mobile data
+let swDone = false;
+function registerSw() {
+  if (swDone || !('serviceWorker' in navigator) || location.protocol === 'file:') return;
+  swDone = true;
+  navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('[SW] register failed', e));
 }
 
 // if loading ever stalls, say so on screen together with the last error (instead of a bar that never moves)
@@ -74,8 +76,8 @@ window.setTimeout(() => {
         // v135: with the New City saved, its files download at the same time as the other scenery (not after it), so the city appears sooner
         return Promise.all([loadLater(assets, false), city ? loadCityAssets(assets) : Promise.resolve()]);
       })
-      .then(() => game.refreshScenery()) // v98: the New City files are fetched only when that map is chosen
-      .catch((e) => console.warn('[Assets] background loading problem', e));
+      .then(() => { registerSw(); return game.refreshScenery(); }) // v142: offline copy starts only after everything the game needs has loaded. v98: the New City files are fetched only when that map is chosen
+      .catch((e) => { console.warn('[Assets] background loading problem', e); registerSw(); });
   } catch (e) {
     console.error(e);
     const stack = String((e as Error)?.stack ?? '').split('\n').slice(0, 6).join('\n');
