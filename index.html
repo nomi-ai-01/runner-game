@@ -1277,7 +1277,7 @@ body #menu.page-heroes #heroCard #heroTitle{font-size:clamp(13px,4.2vw,17px) !im
       })();
     </script>
     <script type="module" src="./src/main.ts"></script>
-  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v143</div>
+  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v144</div>
   <div id="creditsBox" hidden role="dialog" aria-label="Credits">
 <div class="cr-in"><h2>Credits</h2>
 <p>3D models from Sketchfab, CC BY 4.0 unless marked. Some were made smaller for this game.</p>
@@ -1808,4 +1808,18 @@ html body #menu.page-heroes #heroCard .hb b i{width:8px!important;height:8px!imp
 #dailyGrid{font-size:16px!important}
 /* the loading note and the version tag */
 #toast{font-size:18px!important}
+/* v143b: stronger selectors: the older game-over rules use button.btn and #shareBtn with !important */
+html body #over button.btn,html body #over #shareBtn,html body #over #homeBtn,html body #over #retryBtn,html body #over #reviveBtn{font-size:clamp(20px,5.6vw,26px)!important;height:auto!important;min-height:64px!important;padding:6px 12px!important;letter-spacing:.5px!important;border-radius:22px!important;gap:10px!important}
+html body #over .o-two{gap:12px!important}
+html body #over .o-two button.btn{font-size:clamp(17px,4.8vw,21px)!important;min-height:60px!important}
+html body #over #retryBtn::after,html body #over #homeBtn::after,html body #over #reviveBtn::after,html body #over #shareBtn::after{width:38px!important;height:38px!important}
+html body #over #shareBtn img,html body #over #homeBtn img,html body #over button.btn img,html body #over button.btn svg{width:38px!important;height:38px!important}
+html body #over .o-box small{font-size:16px!important}
+html body #over .o-box .big{font-size:clamp(40px,11vw,52px)!important}
+html body #over .o-row b{font-size:clamp(26px,7.5vw,34px)!important}
+html body #over .o-coins{font-size:clamp(28px,8vw,36px)!important}
+html body #over .o-title,html body #over .o-title span{font-size:clamp(40px,12vw,56px)!important}
+html body #over .o-title img{max-height:16vh!important}
+html body #pause button.btn{font-size:clamp(20px,5.6vw,26px)!important;min-height:64px!important;height:auto!important}
+html body #daily button.btn{font-size:clamp(20px,5.6vw,26px)!important;min-height:64px!important}
 </style>
