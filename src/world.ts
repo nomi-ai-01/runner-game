@@ -25,7 +25,7 @@ export class World {
   private sandMat = new THREE.MeshLambertMaterial({ color: 0xd8c39a });
   private paveMat = new THREE.MeshLambertMaterial({ color: 0x9a8f80 });
   // v29: wooden sleepers + rail profile of the player's railway_track.glb (baked in trackGeo.ts), scaled to the game's gauge: rail head top 0.40, sleeper top 0.18, as before
-  private sleeperGeo = partGeo(TRACK_GEO.sleeper).scale(2.0, 6.5, 2.3);
+  private sleeperGeo = partGeo(TRACK_GEO.sleeper).scale(2.4, 6.5, 2.3);
   private sleeperMat: THREE.MeshStandardMaterial;
   private railGeo = partGeo(TRACK_GEO.rail).scale(1.0, 2.2, 4 / 4.604).translate(0, 0.169, 0); // 4 m long pieces, 6 per segment
   private railMat = new THREE.MeshStandardMaterial({ color: 0x8d969f, metalness: 0.3, roughness: 0.5 });
@@ -305,7 +305,7 @@ export class World {
     for (const x of tracks) {
       for (const s of [-1, 1]) {
         for (let k = 0; k < 6; k++) {
-          m.makeTranslation(x + s * 0.72, 0, -L / 2 + 2 + k * 4);
+          m.makeTranslation(x + s * 0.86, 0, -L / 2 + 2 + k * 4);
           rails.setMatrixAt(rn++, m);
         }
       }

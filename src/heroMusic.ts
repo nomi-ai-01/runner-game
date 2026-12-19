@@ -46,7 +46,9 @@ setInterval(() => {
 /** v84: crowd clapping when a hero is equipped / unlocked (follows the Sound / mute settings) */
 let clapEl: HTMLAudioElement | undefined;
 let crowdEl: HTMLAudioElement | undefined;
-export function playClap() {
+export function playClap(onStage = false) {
+  // crowd noise + clapping only on the Heroes stage; nowhere else in the game
+  if (!onStage) return;
   const a = audio as unknown as { muted: boolean };
   if (a.muted) return;
   try {

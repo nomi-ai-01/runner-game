@@ -1,8 +1,8 @@
 export const C = {
-  LANES: [-2.2, 0, 2.2], // v81: tracks 15 % closer together (was 2.6 m apart)
-  LANE_W: 2.2,
+  LANES: [-2.6, 0, 2.6], // v143: wider tracks, wider trains // v81: tracks 15 % closer together (was 2.6 m apart)
+  LANE_W: 2.6,
   TRAIN_K: 1.03, // v88: trains are 3 % wider than a lane-sized object (a neighbour overlaps by only 6 cm)
-  LANE_K: 2.2 / 2.6, // every lane-sized object (train, container, ramp, barrier) is made this much narrower so neighbours never touch
+  LANE_K: 2.6 / 2.6, // every lane-sized object (train, container, ramp, barrier) is made this much narrower so neighbours never touch
   COIN_GAP: 1.4, // metres between coins on the ground (was 1.7)
   COIN_GAP_UP: 1.8, // metres between coins on roofs / bridges (was 2.2)
   OUTER_X: 7.4, // x of the decorative outer tracks: just outside the poles (5.2 m) and the footbridge pillars (5.8 m), in front of the buildings (8.6 m)

@@ -493,7 +493,7 @@ export class Game {
       const next = CHARACTERS[(i + d + CHARACTERS.length) % CHARACTERS.length];
       $('charName').textContent = 'Loading...';
       try {
-        playClap(); // Start crowd + clapping on the hero-selection tap, not after the model load.
+        playClap(true); // Start crowd + clapping on the hero-selection tap, not after the model load.
         await this.player.select(next.id);
         if (this.isOwned(this.player.charId)) { this.save.char = this.player.charId; writeSave(this.save); }
       } catch (err) {
@@ -503,7 +503,7 @@ export class Game {
         this.showCharName();
       }
     };
-    $('heroAct').onclick = () => { if (!this.isOwned(this.player.charId)) this.buyChar(); else { playClap(); ($('pageBack') as HTMLElement).click(); } };
+    $('heroAct').onclick = () => { if (!this.isOwned(this.player.charId)) this.buyChar(); else { playClap(true); ($('pageBack') as HTMLElement).click(); } };
     $('heroPlus').onclick = () => document.querySelector<HTMLElement>('[data-menu-tab="missions"]')?.click(); // earn more coins
     $('heroL').onclick = () => $('heroThumbs').scrollBy({ left: -200 });
     $('heroR').onclick = () => $('heroThumbs').scrollBy({ left: 200 });
@@ -723,7 +723,7 @@ export class Game {
     this.refreshMenu();
     this.showCharName();
     audio.milestone();
-    playClap();
+    playClap(true);
     this.player.celebrate();
   }
 
@@ -911,7 +911,7 @@ export class Game {
       if (this.mapLoading) return; // v135: one download at a time
       if (!this.save.ownedMaps.includes('city')) {
         if (this.save.diamonds < ECON.mapCityDiamonds) { mapmsg(`Need ${ECON.mapCityDiamonds} diamonds`); return; }
-        this.save.diamonds -= ECON.mapCityDiamonds; this.save.ownedMaps.push('city'); audio.milestone(); playClap();
+        this.save.diamonds -= ECON.mapCityDiamonds; this.save.ownedMaps.push('city'); audio.milestone();
         writeSave(this.save); // paid once: saved before the city files are downloaded
       }
       // v98: the New City files are downloaded the first time it is chosen; the map switches when they are here
@@ -1595,7 +1595,7 @@ export class Game {
       this.player.dancing = this.menuTab === 'characters';
       // v138: the hero stands ON the chakra and turns with it (Lucky Spin drives the angle while the wheel runs)
       const onChakra0 = this.menuTab === 'play' || this.menuTab === 'shop' || this.menuTab === 'missions' || this.menuTab === 'settings' || this.menuTab === 'maps' || this.menuTab === 'exchange' || this.menuTab === 'rewards';
-      if (onChakra0) { if (this.spinAngle !== null) this.chakra.rotation.y = this.spinAngle; else this.chakra.rotation.y += dt * 0.9; }
+      if (onChakra0) { if (this.spinAngle !== null) this.chakra.rotation.y = this.spinAngle; else this.chakra.rotation.y += dt * 0.3; }
       this.player.chakraYaw = onChakra0 ? this.chakra.rotation.y : null;
       this.player.update(dt, 0);
       // v49: on the Heroes page the runner stands ON the podium (its top is 0.48), never inside it

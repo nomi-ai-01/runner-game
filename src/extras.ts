@@ -1,7 +1,7 @@
 /** v77: Lucky Spin (one free spin a day) and the day / night / rain button on the home screen. */
 import * as THREE from 'three';
 import { writeSave } from './save';
-import { playClap } from './heroMusic';
+import { claimFx } from './claim';
 
 type G = { scene: THREE.Scene; camera: THREE.PerspectiveCamera; heroSpinRoot: THREE.Object3D; save: { coins: number; tokens: number }; state: string; menuTab: string; refreshMenu(): void };
 
@@ -221,13 +221,21 @@ export function installExtras(game: unknown) {
             // Claim exactly once, after the animation completes. Persist the daily marker with the reward.
             const won = prizePending; prizePending = null;
             if (get('trackoo_spin') !== today()) {
-              g.save.coins += won.kind === 'coins' ? won.amount : 0;
-              g.save.tokens += won.kind === 'gold' ? won.amount : 0;
+              const before = { coins: g.save.coins, gold: g.save.tokens, dia: 0 };
+              const gain = { coins: won.kind === 'coins' ? won.amount : 0, gold: won.kind === 'gold' ? won.amount : 0, dia: 0 };
+              g.save.coins += gain.coins;
+              g.save.tokens += gain.gold;
               writeSave(g.save as never);
               put('trackoo_spin', today());
               res.textContent = `YOU WON ${prizeText(won)}!`;
               go.textContent = 'COME BACK TOMORROW';
-              g.refreshMenu(); playClap();
+              // v143: after a moment the wheel closes and the prize flies into the coin / gold counter of the account
+              const rect = res.getBoundingClientRect();
+              window.setTimeout(() => {
+                if (!box.isConnected) return;
+                stop(); box.remove();
+                claimFx(rect, gain, before, () => g.refreshMenu());
+              }, 1400);
             } else { res.textContent = 'ALREADY CLAIMED TODAY'; }
           }
           close.disabled = false;
@@ -241,7 +249,7 @@ export function installExtras(game: unknown) {
       rig.rotation.y = Math.sin(now / 1400) * 0.1; // a slow sway so the 3D can be seen
       if (spinning) {
         const turns = (R - from) / (Math.PI * 2);
-        g.heroSpinRoot.rotation.y = heroStartY + turns * Math.PI * 2;
+        g.heroSpinRoot.rotation.y = heroStartY + turns * Math.PI * 2 * 0.18; // v143: the hero on the chakra turns slowly
       } else if (winner >= 0) {
         g.heroSpinRoot.rotation.y = heroStartY;
       }

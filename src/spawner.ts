@@ -15,7 +15,7 @@ export type TrainStyle = 'passenger' | 'freight' | 'poly' | 'hs' | 'br' | 'lhb';
 // Player feet sit C.FLOOR_Y above that root, so convert once at the boundary.
 const roofRootY = (roofWorldY: number) => roofWorldY - C.FLOOR_Y;
 const ROOF_STEP = 1.2; // a roof up to this much higher than the feet is stepped onto, never a crash
-const ROOF_CATCH = 1.9; // a runner who comes from a roof / ramp / sneakers jump is caught by the next roof if his feet are at most this far below it (crossing a gap between two trains)
+const ROOF_CATCH = 0.45; // v143: was 1.9: the runner no longer slides onto the next train by himself, he must jump.  // a runner who comes from a roof / ramp / sneakers jump is caught by the next roof if his feet are at most this far below it (crossing a gap between two trains)
 const ROOF_CLEAR = 0.05; // feet rest a hair above the roof so they never sink into it
 // Low city skate decks are only 1.2 m high: use their real walkable surface as
 // the collision ceiling. The old 2.3 m minimum made a jump onto/over the deck
@@ -310,7 +310,7 @@ export class Spawner {
       for (let i = pool.items.length - 1; i >= 0; i--) {
         const c = pool.items[i];
         c.z += dz;
-        if (this.magnetOn && c.z > -26 && c.z < 3 && (pool !== this.dollars || Math.abs(c.x - this.mx) < 1.3)) { // v84: sky coins are only pulled from the lane you are in
+        if (this.magnetOn && c.z > -26 && c.z < 0.3 && (pool !== this.dollars || Math.abs(c.x - this.mx) < 1.3)) { // v84: sky coins are only pulled from the lane you are in
           // magnet: coins fly to the runner
           const k = Math.min(1, dt * 10);
           c.x += (this.mx - c.x) * k;
@@ -471,7 +471,7 @@ export class Spawner {
       for (let i = pool.items.length - 1; i >= 0; i--) {
         const c = pool.items[i];
         const wide = pool === this.dollars ? 0.95 : 0.9; // v84: jetpack lines are one per lane: only the line you are flying over is picked up
-        if (Math.abs(c.z) < 0.9 && Math.abs(c.x - px) < wide && Math.abs(c.y - cy) < 1.1) {
+        if (c.z > -0.9 && c.z < 0.35 && Math.abs(c.x - px) < wide && Math.abs(c.y - cy) < 1.1) {
           pool.free(c);
           n += pool.value;
         }
@@ -561,7 +561,8 @@ export class Spawner {
         else {
           // moving trains rush towards the player, only in lanes with nothing ahead
           // (a lot of trains just stand still, only some rush at the player)
-          const vz = 6 + Math.random() * 3 + diff * 20; // v136: trains come slowly at the start and get faster the further you run
+          const vz = 12 + Math.random() * 4 + diff * 26; // v143: faster oncoming trains
+          // // v136: trains come slowly at the start and get faster the further you run
           const moving = dist > 50 && this.canRush(lx, vz, speed) && this.rushOk(l, dist) && Math.random() < (this.cityMode && !ramp ? 0.85 : Math.min(0.65, 0.32 + diff * 0.33)); // v133: New City: cars mostly drive, not stand
           if (moving) {
             const mlen = this.cityMode ? 7.2 : this.lenFor(style, true);
