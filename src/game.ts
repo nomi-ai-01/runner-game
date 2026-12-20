@@ -1372,6 +1372,7 @@ export class Game {
     if (!this.ready) return;
     this.applyMap(); // v135: a map that finished loading while the menu was not showing is put on before the run starts
     this.spawner.reset();
+    audio.start(); // v144: the run-start jingle
     this.endPower(true);
     this.dist = 0;
     this.elapsed = 0;
@@ -1611,6 +1612,46 @@ export class Game {
     // v73: the menu podiums never follow the runner into a race or the game over screen
     if (this.state !== 'menu') { this.chakra.visible = false; this.menuRing.visible = false; if (this.podium) this.podium.visible = false; }
     this.updateCamera(dt);
+    this.placePlay();
+  }
+
+  // v145: the PLAY button is written on the chakra the hero stands on (flat on its top, in front of his feet)
+  private chakraDims?: { r: number; top: number };
+  private placePlay() {
+    const b = $('playBtn');
+    const on = this.state === 'menu' && this.menuTab === 'play' && this.chakra.visible && !$('menu').classList.contains('panel-open');
+    if (!on) {
+      if (b.classList.contains('onChakra')) { b.classList.remove('onChakra'); b.style.cssText = ''; }
+      return;
+    }
+    if (!this.chakraDims) {
+      const box = new THREE.Box3().setFromObject(this.chakra);
+      this.chakraDims = { r: (box.max.x - box.min.x) / 2, top: box.max.y - this.chakra.position.y };
+    }
+    const { r, top } = this.chakraDims;
+    this.camera.updateMatrixWorld();
+    const p = this.chakra.position;
+    const c = new THREE.Vector3(p.x, p.y + top, p.z + r * 0.52).project(this.camera);
+    const l = new THREE.Vector3(p.x - r * 0.62, p.y + top, p.z + r * 0.52).project(this.camera);
+    const rr = new THREE.Vector3(p.x + r * 0.62, p.y + top, p.z + r * 0.52).project(this.camera);
+    const W = window.innerWidth, H = window.innerHeight;
+    const cx = (c.x * 0.5 + 0.5) * W, cy = (-c.y * 0.5 + 0.5) * H;
+    const wpx = Math.max(120, Math.abs(rr.x - l.x) * 0.5 * W);
+    b.classList.add('onChakra');
+    b.style.position = 'fixed';
+    b.style.width = `${wpx}px`;
+    b.style.maxWidth = 'none';
+    b.style.fontSize = `${wpx * 0.36}px`;
+    b.style.margin = '0';
+    b.style.right = 'auto';
+    b.style.bottom = 'auto';
+    b.style.zIndex = '5';
+    b.style.transform = 'translate(-50%,-50%) perspective(520px) rotateX(52deg)';
+    // correct for any transformed ancestor: put the button's centre exactly on the chakra point
+    b.style.left = `${cx}px`; b.style.top = `${cy}px`;
+    const rect = b.getBoundingClientRect();
+    const dx = cx - (rect.left + rect.width / 2), dy = cy - (rect.top + rect.height / 2);
+    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) { b.style.left = `${cx + dx}px`; b.style.top = `${cy + dy}px`; }
   }
 
   // ------------------------------------------------------------ power-ups

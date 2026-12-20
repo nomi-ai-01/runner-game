@@ -414,7 +414,7 @@ export class Spawner {
   }
 
   private spawnPower() {
-    const bag: PowerType[] = ['magnet', 'magnet', 'jetpack', 'double', 'sneakers', 'shield']; // v137: keep the collectible road shield; only the oversized bubble around the runner is removed
+    const bag: PowerType[] = ['magnet', 'magnet', 'jetpack', 'double', 'sneakers']; // v144: no shield pick-ups on the track // v137: keep the collectible road shield; only the oversized bubble around the runner is removed
     // v125: equipped bikes/boards are activated only by double-tap; never spawn a bike pickup on the road.
     const type = bag[Math.floor(Math.random() * bag.length)];
     const obj = this.makePowerObj(type);
@@ -564,7 +564,7 @@ export class Spawner {
           // (a lot of trains just stand still, only some rush at the player)
           const vz = 12 + Math.random() * 4 + diff * 26; // v143: faster oncoming trains
           // // v136: trains come slowly at the start and get faster the further you run
-          const moving = dist > 50 && this.canRush(lx, vz, speed) && this.rushOk(l, dist) && Math.random() < (this.cityMode && !ramp ? 0.85 : Math.min(0.65, 0.32 + diff * 0.33)); // v133: New City: cars mostly drive, not stand
+          const moving = dist > 50 && this.canRush(lx, vz, speed) && this.rushOk(l, dist) && Math.random() < (this.cityMode && !ramp ? 0.85 : Math.min(0.88, 0.55 + diff * 0.35)); // v133: New City: cars mostly drive, not stand
           if (moving) {
             const mlen = this.cityMode ? 7.2 : this.lenFor(style, true);
             this.addTrain(lx, z0 - mlen / 2, mlen, style, vz);

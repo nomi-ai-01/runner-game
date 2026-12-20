@@ -160,6 +160,7 @@ export class Player {
   /** sneakers power-up: jump velocity multiplier */
   jumpBoost = 1;
   private flyHands: { bone: THREE.Bone; bind: THREE.Quaternion; w: number }[] = [];
+  private tmpFly = new THREE.Quaternion();
   private flyHandBlend = 0;
   private jetpackBones: { bone: THREE.Bone; offset: THREE.Quaternion; bind: THREE.Quaternion; absolute: boolean }[] = [];
   /** upper-back bone + its bind pose (in `visual` space): the jetpack follows it, so it stays on the back in every pose (flying included) */
@@ -583,14 +584,19 @@ export class Player {
       if (existing) existing.offset.multiply(offset);
       else this.jetpackBones.push({ bone, offset, bind: bone.quaternion.clone(), absolute });
     };
-    // v143: the Fly clip bends / twists the wrists: forearms and hands are pulled back towards their straight bind pose while flying
+    // v144: the Fly clip twists arms and hands: while flying they are replaced by a clean pose (arms down at the sides, straight forearms and wrists, relaxed fingers)
     this.flyHands = [];
-    for (const side of ['Left', 'Right']) {
-      for (const [part, w] of [['ForeArm', 0.9], ['Hand', 1]] as const) {
-        const b = root.getObjectByName(`mixamorig${side}${part}`) ?? root.getObjectByName(`mixamorig:${side}${part}`);
-        const bb = b as THREE.Bone | undefined; if (bb?.isBone) this.flyHands.push({ bone: bb, bind: bb.quaternion.clone(), w });
-      }
-    }
+    const armDown = new THREE.Vector3(0, 0, 1);
+    root.traverse((o) => {
+      const bone = o as THREE.Bone;
+      if (!bone.isBone) return;
+      const m = bone.name.replace(/^mixamorig:?/, '').match(/^(Left|Right)(Arm|ForeArm|Hand)(Thumb|Index|Middle|Ring|Pinky)?\d?$/);
+      if (!m) return;
+      const bind = bone.quaternion.clone();
+      const target = bind.clone();
+      if (m[2] === 'Arm' && !m[3]) target.multiply(new THREE.Quaternion().setFromAxisAngle(armDown, (m[1] === 'Left' ? -1 : 1) * 1.15));
+      this.flyHands.push({ bone, bind: target, w: 1 });
+    });
     const X = new THREE.Vector3(1, 0, 0);
     const Y = new THREE.Vector3(0, 1, 0);
     const Z = new THREE.Vector3(0, 0, 1);
@@ -925,7 +931,7 @@ export class Player {
   showGameOverPose() {
     // The crash/fall clip has already played during the 1.7 s Game Over delay.
     // Follow it with the shared get-up-and-slump reaction; fall back to the held crash pose if unavailable.
-    if (this.actions.defeated) this.play('defeated', true);
+    if (this.actions.defeated) this.play('defeated', true, 3.2); // v144: faster, so the slump is seen right away
     else if (this.current !== 'die' && this.current !== 'hit') this.play('die', true);
   }
 
