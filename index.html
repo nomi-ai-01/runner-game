@@ -1277,7 +1277,7 @@ body #menu.page-heroes #heroCard #heroTitle{font-size:clamp(13px,4.2vw,17px) !im
       })();
     </script>
     <script type="module" src="./src/main.ts"></script>
-  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v144</div>
+  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v146</div>
   <div id="creditsBox" hidden role="dialog" aria-label="Credits">
 <div class="cr-in"><h2>Credits</h2>
 <p>3D models from Sketchfab, CC BY 4.0 unless marked. Some were made smaller for this game.</p>
@@ -1808,18 +1808,30 @@ html body #menu.page-heroes #heroCard .hb b i{width:8px!important;height:8px!imp
 #dailyGrid{font-size:16px!important}
 /* the loading note and the version tag */
 #toast{font-size:18px!important}
-/* v143b: stronger selectors: the older game-over rules use button.btn and #shareBtn with !important */
-html body #over button.btn,html body #over #shareBtn,html body #over #homeBtn,html body #over #retryBtn,html body #over #reviveBtn{font-size:clamp(20px,5.6vw,26px)!important;height:auto!important;min-height:64px!important;padding:6px 12px!important;letter-spacing:.5px!important;border-radius:22px!important;gap:10px!important}
-html body #over .o-two{gap:12px!important}
-html body #over .o-two button.btn{font-size:clamp(17px,4.8vw,21px)!important;min-height:60px!important}
-html body #over #retryBtn::after,html body #over #homeBtn::after,html body #over #reviveBtn::after,html body #over #shareBtn::after{width:38px!important;height:38px!important}
-html body #over #shareBtn img,html body #over #homeBtn img,html body #over button.btn img,html body #over button.btn svg{width:38px!important;height:38px!important}
-html body #over .o-box small{font-size:16px!important}
-html body #over .o-box .big{font-size:clamp(40px,11vw,52px)!important}
-html body #over .o-row b{font-size:clamp(26px,7.5vw,34px)!important}
-html body #over .o-coins{font-size:clamp(28px,8vw,36px)!important}
-html body #over .o-title,html body #over .o-title span{font-size:clamp(40px,12vw,56px)!important}
-html body #over .o-title img{max-height:16vh!important}
-html body #pause button.btn{font-size:clamp(20px,5.6vw,26px)!important;min-height:64px!important;height:auto!important}
-html body #daily button.btn{font-size:clamp(20px,5.6vw,26px)!important;min-height:64px!important}
+/* v144: game-over sizes: big and readable, but the hero stays visible above the panel */
+html body #over button.btn,html body #over #shareBtn,html body #over #homeBtn,html body #over #retryBtn,html body #over #reviveBtn{font-size:clamp(16px,4.4vw,19px)!important;height:auto!important;min-height:50px!important;padding:4px 10px!important;letter-spacing:.3px!important;border-radius:20px!important;gap:8px!important;margin-top:6px!important}
+html body #over .o-two{gap:10px!important}
+html body #over .o-two button.btn{font-size:clamp(14px,3.9vw,17px)!important;min-height:48px!important}
+html body #over #retryBtn::after,html body #over #homeBtn::after,html body #over #reviveBtn::after,html body #over #shareBtn::after{width:30px!important;height:30px!important;flex:0 0 30px!important}
+html body #over button.btn img,html body #over button.btn svg{width:30px!important;height:30px!important}
+html body #over .o-box{padding:7px 10px!important}
+html body #over .o-box small{font-size:13px!important}
+html body #over .o-box .big{font-size:clamp(30px,8.5vw,38px)!important}
+html body #over .o-row b{font-size:clamp(20px,5.6vw,26px)!important}
+html body #over .o-row img{width:42px!important;height:42px!important}
+html body #over .o-coins{font-size:clamp(20px,5.8vw,26px)!important}
+html body #over #newBest{font-size:14px!important}
+html body #over .o-title,html body #over .o-title span{font-size:clamp(30px,9vw,40px)!important}
+html body #pause button.btn,html body #daily button.btn{font-size:clamp(18px,5vw,22px)!important;min-height:56px!important;height:auto!important}
+/* v145: PLAY is painted on the chakra */
+html body #menu:not(.panel-open) #playBtn.onChakra{background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;height:auto!important;padding:0!important;border-radius:0!important;overflow:visible!important;letter-spacing:.12em!important;font-weight:1000!important;font-style:italic!important;line-height:1!important;color:#fff7c2!important;-webkit-text-stroke:2px #7a3b00;paint-order:stroke fill;text-shadow:0 0 12px #ffd54a,0 0 26px #ff9d00,0 0 48px #00cfff,0 3px 0 #b36a00,0 6px 0 #7a3b00!important;animation:chPlay 1.6s ease-in-out infinite!important;white-space:nowrap}
+html body #menu:not(.panel-open) #playBtn.onChakra::after,html body #menu:not(.panel-open) #playBtn.onChakra::before{display:none!important}
+html body #menu:not(.panel-open) #playBtn.onChakra.wait{font-size:.42em!important;filter:none!important;opacity:.8}
+html body #menu:not(.panel-open) #playBtn.onChakra.locked{white-space:pre-line!important;font-size:.55em!important;letter-spacing:.04em!important;line-height:1.15!important}
+@keyframes chPlay{0%,100%{filter:brightness(1) drop-shadow(0 0 6px #ffb400)}50%{filter:brightness(1.25) drop-shadow(0 0 18px #ffe066)}}
+/* v146: while the MENU (hub) is open, the chest / daily-sun buttons and the home buttons are hidden, and the tiles fit their text */
+body:has(#hub:not(.hidden)) #xbar,body:has(#hub:not(.hidden)) #hubBtn:not(#hubClose){display:none!important}
+html body #hub .hubtile i{transform:none!important;width:34px!important;height:34px!important}
+html body #hub .hubtile span{font-size:clamp(14px,3.9vw,17px)!important;letter-spacing:.03em!important}
+html body #hub .hubtile{padding:0 8px!important;gap:6px!important}
 </style>
