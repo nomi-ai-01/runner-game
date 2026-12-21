@@ -1277,7 +1277,7 @@ body #menu.page-heroes #heroCard #heroTitle{font-size:clamp(13px,4.2vw,17px) !im
       })();
     </script>
     <script type="module" src="./src/main.ts"></script>
-  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v146</div>
+  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v148</div>
   <div id="creditsBox" hidden role="dialog" aria-label="Credits">
 <div class="cr-in"><h2>Credits</h2>
 <p>3D models from Sketchfab, CC BY 4.0 unless marked. Some were made smaller for this game.</p>
@@ -1824,10 +1824,10 @@ html body #over #newBest{font-size:14px!important}
 html body #over .o-title,html body #over .o-title span{font-size:clamp(30px,9vw,40px)!important}
 html body #pause button.btn,html body #daily button.btn{font-size:clamp(18px,5vw,22px)!important;min-height:56px!important;height:auto!important}
 /* v145: PLAY is painted on the chakra */
-html body #menu:not(.panel-open) #playBtn.onChakra{background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;height:auto!important;padding:0!important;border-radius:0!important;overflow:visible!important;letter-spacing:.12em!important;font-weight:1000!important;font-style:italic!important;line-height:1!important;color:#fff7c2!important;-webkit-text-stroke:2px #7a3b00;paint-order:stroke fill;text-shadow:0 0 12px #ffd54a,0 0 26px #ff9d00,0 0 48px #00cfff,0 3px 0 #b36a00,0 6px 0 #7a3b00!important;animation:chPlay 1.6s ease-in-out infinite!important;white-space:nowrap}
+html body #menu:not(.panel-open) #playBtn.onChakra{background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;height:auto!important;padding:0!important;border-radius:0!important;overflow:visible!important;letter-spacing:.12em!important;text-indent:.12em!important;text-align:center!important;font-size:var(--playFs,56px)!important;font-weight:1000!important;font-style:italic!important;line-height:1!important;color:#fff3b0!important;-webkit-text-stroke:2px #8a4300;paint-order:stroke fill;text-shadow:0 1px 0 #ffd35a,0 2px 0 #f5b72a,0 3px 0 #e29a14,0 4px 0 #c97f0c,0 5px 0 #aa6606,0 6px 0 #8a4a02,0 7px 0 #6e3600,0 8px 0 #5a2a00,0 12px 10px rgba(0,0,0,.55),0 0 18px #ffd54a,0 0 40px #ff9d00!important;animation:chPlay 1.6s ease-in-out infinite!important;white-space:nowrap}
 html body #menu:not(.panel-open) #playBtn.onChakra::after,html body #menu:not(.panel-open) #playBtn.onChakra::before{display:none!important}
-html body #menu:not(.panel-open) #playBtn.onChakra.wait{font-size:.42em!important;filter:none!important;opacity:.8}
-html body #menu:not(.panel-open) #playBtn.onChakra.locked{white-space:pre-line!important;font-size:.55em!important;letter-spacing:.04em!important;line-height:1.15!important}
+html body #menu:not(.panel-open) #playBtn.onChakra.wait{font-size:calc(var(--playFs,56px)*.42)!important;filter:none!important;opacity:.8}
+html body #menu:not(.panel-open) #playBtn.onChakra.locked{white-space:pre-line!important;font-size:calc(var(--playFs,56px)*.55)!important;letter-spacing:.04em!important;line-height:1.15!important}
 @keyframes chPlay{0%,100%{filter:brightness(1) drop-shadow(0 0 6px #ffb400)}50%{filter:brightness(1.25) drop-shadow(0 0 18px #ffe066)}}
 /* v146: while the MENU (hub) is open, the chest / daily-sun buttons and the home buttons are hidden, and the tiles fit their text */
 body:has(#hub:not(.hidden)) #xbar,body:has(#hub:not(.hidden)) #hubBtn:not(#hubClose){display:none!important}

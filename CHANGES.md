@@ -1,5 +1,20 @@
 # Changes
 
+## v148
+
+- Two new heroes, **Liveon** (`public/models/liveon/Character.glb`) and **Junior** (`public/models/junior/Character.glb`); prices: Liveon 110 gold, Junior 100 gold (CHAR_PRICE in game.ts). Both use the shared Mixamo skeleton, so all clips play on them.
+- Junior.glb had no skeleton: it was rigged (envelope skin weights, face and hands rigid). Liveon's own skin weights were wrong at the legs (thighs and boots were bound to the arm bone), so its weights were redone; the mesh itself was untouched.
+- Light on purpose: one 1024 px webp base-colour texture each (the 4K normal / metal / roughness maps are not used by the game), quantized + meshopt geometry: about 0.8 MB per hero (originals: 34 MB and 4 MB). They live in the lazy-loaded precache group, so the start-up download does not grow.
+- Face icons for the Heroes page.
+
+## v147
+
+- New hero **Sumilee** (`public/models/sumilee/Character.glb`): Mixamo skeleton, so every shared clip (idle, run, jump, slide, fly, fall, die ...) plays on her. Skin weights are smoothed; the face (everything above the chin) is bound only to the Head bone and the hands only to the Hand bone, so face, cap, hair and texture are never stretched. She is first in the Heroes list and free (Ember stays free too).
+- Obsidian removed completely (model, face, over image, price / stats / description, precache entry, docs). Old saves that owned or used Obsidian get Sumilee.
+- Save migration: the Obsidian -> Sumilee rename now runs for every save (it used to be skipped when `charV` was already 5). `charV` 6 equips Sumilee once.
+- Home: PLAY is bigger, golden 3D lettering, centred on the chakra in front of (below) the hero's feet. The button is moved into the full-screen menu overlay while it is on the chakra, which fixed the sideways drift.
+- Fly: the arms are put straight down at the hero's sides. The turning direction is picked per rig (the arm that ends lower), so it is correct for T-pose and A-pose heroes.
+
 ## v141
 
 - Package cleanup, no code change: removed files nothing loads (Lagoon hero folder, 2 unused owner stage models, 4 unused shared clips, duplicate slide-new.mp3, unused LHB coach / rail tile, pu-bike, industrial building-t). Every other file is loaded by name or by a name list in the code.
