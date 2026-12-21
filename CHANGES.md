@@ -1,5 +1,13 @@
 # Changes
 
+## v169
+
+- Header moved below the frame art. Picture cards on Maps. Missions row alignment. Dog House background.
+
+## v168
+
+- City renamed Neon Harbor. Framed score boxes back on game over. Tap a dog card to see it in 3D in the Dog House. 3D tilt on shop cards. Bench under sitting police. City cars bigger. More two-trains-one-gap rows.
+
 ## v167
 
 - Chakra tap area fixed (zoom). Game over boxes redrawn. Jetpack coins in long S lines. Standing car after the city ramp removed. New City renamed Neon Nagri.

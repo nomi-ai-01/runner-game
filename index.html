@@ -1140,13 +1140,68 @@ html body #menu#menu #playBtn#playBtn#playBtn.onChakra{border-radius:50%!importa
 </style>
 <style>/* v167 */
 html body #menu#menu#menu #playBtn#playBtn#playBtn.onChakra{zoom:1!important}
-html body #over#over#over .o-mid>div>.o-box{background:linear-gradient(#1f63d6,#0a2a78)!important;border:3px solid #ffd76a!important;border-radius:18px!important;padding:10px 6px!important;box-shadow:0 5px 0 #04123c!important;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 html body #over#over#over .o-box small{font-size:11px!important;line-height:1.3!important;letter-spacing:0!important;white-space:nowrap}
 html body #over#over#over .o-box .big{font-size:clamp(20px,6.5vw,28px)!important;line-height:1.2!important}
 html body #over#over#over .o-row{gap:5px;width:100%}
 html body #over#over#over .o-row img{width:24px!important;flex:none}
 html body #over#over#over .o-row b{font-size:15px!important}
 html body #over#over#over #reviveBtn{font-size:13px!important;letter-spacing:0!important}
+</style>
+<style>/* v168: framed score boxes with text inside; 3D shop */
+html body #over#over#over .o-mid>div>.o-box{padding:34px 22px 24px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;min-width:0}
+html body #over#over#over .o-box .big{font-size:clamp(20px,6.5vw,28px)!important}
+html body #menu#menu [data-menu-panel="shop"]{perspective:900px}
+html body #menu#menu [data-menu-panel="shop"] .shop-item{transform:rotateX(7deg);transform-style:preserve-3d;filter:drop-shadow(0 12px 8px #0009)}
+html body #menu#menu [data-menu-panel="shop"] .shop-item:active{transform:rotateX(0) scale(.97)}
+html body #menu#menu [data-menu-panel="shop"] .shop-item .preview img{filter:drop-shadow(0 10px 5px #0008)}
+</style>
+<style>/* v168b: header below the frame art, map cards, missions grid, dog cards */
+html body #menu#menu#menu .s-title,html body #menu#menu#menu .shop-wallet,html body #menu#menu#menu .s-wallet{translate:0 50px}
+html body #menu#menu#menu.page-set #pageBack#pageBack{translate:0 50px}
+html body #menu#menu#menu .mcard{display:flex!important;flex-direction:column;align-items:center;gap:6px;padding:10px!important;margin-bottom:10px;border:3px solid #ffd76a;border-radius:18px;background:#0a2468}
+html body #menu#menu#menu .mcard svg{width:100%;height:auto;max-height:17vh;border-radius:12px}
+html body #menu#menu#menu .mcard span{display:block;text-align:center}
+html body #menu#menu#menu .mcard b{display:block;font-size:19px;color:#ffd24a}
+html body #menu#menu#menu .mcard small{font-size:13px;color:#fff}
+html body #menu#menu#menu .mcard small i{font-style:normal}
+html body #menu#menu#menu .mcard button{width:100%;min-height:44px}
+html body #menu#menu#menu .qrow.qrow{grid-template-columns:44px minmax(0,1fr) 92px!important;grid-template-rows:auto auto;column-gap:8px;padding:10px 26px!important}
+html body #menu#menu#menu .qrow>div{grid-column:2!important;grid-row:1/3!important}
+html body #menu#menu#menu .qrow>div span{display:block;line-height:1.3}
+html body #menu#menu#menu .qrow>em{grid-column:3!important;grid-row:1!important;margin:0 0 4px!important}
+html body #menu#menu#menu .qrow>button{grid-column:3!important;grid-row:2!important;width:100%!important;min-width:0!important;min-height:36px!important;height:36px!important;margin:0!important}
+html body #menu#menu#menu .qrow p{border-image:none!important;border:2px solid #4e9cf0!important;border-radius:9px!important;background:#04123c!important;overflow:hidden}
+html body #menu#menu#menu .qrow p i{left:0!important;max-width:100%!important;height:100%!important;border-image:none!important;border:0!important;background:linear-gradient(#9cff6a,#27b52a)!important}
+html body #menu#menu#menu .qrow p b{line-height:12px!important}
+html body #menu#menu#menu .tkHouse{background:linear-gradient(#7fd3ff 0 62%,#4caf50 62%)!important;color:#08245c;border:3px solid #ffd76a!important;border-radius:18px!important}
+html body #menu#menu#menu .shop-item[data-cat="dogs"]:not(.tkHouse) strong{font-size:17px}
+html body #menu#menu#menu .shop-item[data-cat="dogs"] .preview[data-dog]{background:radial-gradient(ellipse at 50% 90%,#ffffff66,transparent 60%)}
+</style>
+<style>/* v171: header below frame art, maps, dog house, unlock */
+html body #menu#menu#menu #pageTitle#pageTitle{translate:0 50px}
+html body #menu#menu#menu #pageBack#pageBack{translate:0 10px}
+html body #menu#menu#menu .s-wallet{translate:0 68px}
+html body #menu#menu#menu .shop-wallet{translate:0 20px}
+html body #menu#menu#menu [data-menu-panel="shop"] .s-title{display:none!important}
+html body #menu#menu#menu .shop-tabs,html body #menu#menu#menu .qtabs{margin-top:16px}
+html body #menu#menu#menu .xchg.maps{margin-top:22px}
+html body #menu#menu#menu .mcard{position:relative;overflow:hidden}
+html body #menu#menu#menu .mcard svg{height:19vh;max-height:19vh;border:2px solid #7fd0ff}
+html body #menu#menu#menu .mcard::before{position:absolute;top:18px;left:18px;padding:4px 10px;border-radius:10px;background:#04123ccc;color:#fff;font-weight:800;font-size:12px}
+html body #menu#menu#menu .mcard.rail::before{content:"🚂 Railway map"}
+html body #menu#menu#menu .mcard.city::before{content:"🌆 City map"}
+html body #menu#menu#menu .shop-item.tkHouse{height:76px!important;min-height:0!important;align-self:start;font-size:20px}
+html body #menu.page-heroes#menu #heroAct#heroAct{font-size:20px!important;height:50px!important;min-height:50px!important;text-shadow:0 2px 0 #06143c!important;filter:none!important;scale:.9}
+</style>
+<style>/* v171: glossy */
+#show3d{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#030a24ee}
+#show3d>div{width:min(90vw,380px);padding:16px;text-align:center;color:#fff;border:2px solid #ffd76a;border-radius:26px;background:linear-gradient(165deg,#2a58c8,#08123c);box-shadow:inset 0 2px 0 #fff6,0 0 30px #3aa0ff88;font-family:Poppins,system-ui}
+#show3d h3{margin:0;color:#ffd76a}#show3d .stage{height:46vh;background:radial-gradient(ellipse at 50% 75%,#5fd0ff77,transparent 65%)}
+#show3d button,#peekBack,html body #menu#menu#menu #claimAll,html body #menu#menu#menu .mcard button{min-height:48px;width:100%;border-radius:16px;border:2px solid #fff1b0;background:linear-gradient(#fff3 0 45%,#0000 46%),linear-gradient(#ffc93c,#e07b00);color:#fff;font:800 15px Poppins,system-ui;text-shadow:0 2px 0 #5a2a00;box-shadow:0 4px 0 #7a4300}
+html body #menu#menu#menu #claimAll{max-width:300px;margin:6px auto 10px;display:block;flex:none}
+html body #menu#menu#menu #claimAll:disabled,html body #menu#menu#menu .mcard button:disabled{filter:grayscale(.7) brightness(.8)}
+body.peek #menu{display:none!important}
+#peekBack{position:fixed!important;left:10%;width:80%!important;bottom:calc(24px + env(safe-area-inset-bottom));z-index:99}
 </style>
 </head>
   <body>
@@ -1215,8 +1270,8 @@ html body #over#over#over #reviveBtn{font-size:13px!important;letter-spacing:0!i
 <div class="s-wallet"><i class="cn"></i><b id="setCoinsM">0</b></div>
 <div class="s-title"><i>&#128205;</i><b>MAPS</b><em>Choose where to run</em></div>
           <div class="xchg maps"><strong>MAPS</strong>
-            <div class="xr"><span>TRACKOO RAILWAY</span><button id="mapK">PLAYING</button></div>
-            <div class="xr"><span>NEON NAGRI &middot; <svg class="diaico gi" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="dgC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c8ff"/><stop offset=".55" stop-color="#a45cff"/><stop offset="1" stop-color="#5a1fb8"/></linearGradient></defs><path d="M9 4h14l6 8-13 16L3 12z" fill="url(#dgC)" stroke="#2f0d73" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 12h26M12 4l-3 8 7 16 7-16-3-8M9 12l7 16" fill="none" stroke="#f3e2ff" stroke-width="1" stroke-opacity=".7"/></svg><b data-x="map"></b></span><button id="mapC">UNLOCK</button></div>
+            <div class="xr mcard rail"><svg viewBox="0 0 120 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="70" fill="#79cfff"/><circle cx="100" cy="13" r="8" fill="#ffe066"/><path d="M0 36 22 18 42 36 64 22 90 36 106 26 120 36Z" fill="#4f9d69"/><path d="M0 36H120V70H0Z" fill="#9a7650"/><path d="M52 36 20 70M68 36 100 70" stroke="#e8edf5" stroke-width="3"/><path d="M50 40h20M45 46h30M39 53h42M31 61h58" stroke="#5a3a22" stroke-width="3"/><rect x="48" y="16" width="24" height="26" rx="6" fill="#e33b32"/><rect x="52" y="20" width="16" height="10" rx="2" fill="#dff4ff"/><circle cx="54" cy="36" r="2.5" fill="#ffd24a"/><circle cx="66" cy="36" r="2.5" fill="#ffd24a"/></svg><span><b>TRACKOO RAILWAY</b><small>Run on train tracks &middot; Free</small></span><button id="mapK">PLAYING</button></div>
+            <div class="xr mcard city"><svg viewBox="0 0 120 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="70" fill="#1d1148"/><circle cx="60" cy="26" r="17" fill="#ff5fa8"/><path d="M0 46V14h16v32M18 46V24h18v22M38 46V30h12v16M70 46V30h12v16M84 46V10h16v36M102 46V22h18v24" fill="#3b2a8c"/><path d="M4 20h8M4 28h8M22 30h10M88 16h8M88 24h8M106 28h10M106 36h10" stroke="#4ff0ff" stroke-width="3"/><path d="M0 46H120V70H0Z" fill="#14122b"/><path d="M50 46 24 70M70 46 96 70" stroke="#ff4fd8" stroke-width="2"/><path d="M60 49v4m0 5v8" stroke="#ffe066" stroke-width="2.5"/></svg><span><b>NEON HARBOR</b><small>City streets &middot; Unlock once: <i data-x="map">10</i> diamonds</small></span><button id="mapC">UNLOCK</button></div>
             <small id="mapmsg"></small></div>
 </section>
         <section class="menu-panel hidden" data-menu-panel="exchange">
@@ -1349,7 +1404,7 @@ html body #over#over#over #reviveBtn{font-size:13px!important;letter-spacing:0!i
       })();
     </script>
     <script type="module" src="./src/main.ts"></script>
-  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v167</div>
+  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v171</div>
   <div id="creditsBox" hidden role="dialog" aria-label="Credits">
 <div class="cr-in"><h2>Credits</h2>
 <p>3D models from Sketchfab, CC BY 4.0 unless marked. Some were made smaller for this game.</p>
