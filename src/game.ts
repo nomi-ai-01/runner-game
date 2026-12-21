@@ -1060,6 +1060,7 @@ export class Game {
     this.save.dog = def.id;
     this.dog.setSkin(def.id);
     writeSave(this.save); this.refreshMenu();
+    this.showHouseDog();
   }
   /** the dog cards show the real dog, rendered once from its own file (the file is downloaded the first time the DOGS tab is opened) */
   private dogPreviewsBusy = false;
@@ -1071,9 +1072,19 @@ export class Game {
         const el = document.querySelector(`.preview[data-dog="${d.id}"]`);
         if (!el || this.previews.has('dog-' + d.id)) continue;
         const url = await this.dog.previewUrl(d.id, (o) => this.previewOf(o));
-        if (url) { el.innerHTML = `<img alt="" src="${url}">`; this.previews.add('dog-' + d.id); }
+        if (url) { el.innerHTML = `<img alt="" src="${url}">`; this.previews.add('dog-' + d.id); this.showHouseDog(); }
       }
+      this.showHouseDog();
     } finally { this.dogPreviewsBusy = false; }
+  }
+
+  private showHouseDog() {
+    const house = document.querySelector('.tkHouse');
+    const src = document.querySelector<HTMLImageElement>(`.preview[data-dog="${this.save.dog}"] img`)?.src;
+    if (!house || !src) return;
+    let img = house.querySelector('img');
+    if (!img) { img = document.createElement('img'); img.alt = ''; house.append(img); }
+    img.src = src;
   }
 
   private bikeAction(id: string) {
@@ -1107,7 +1118,7 @@ export class Game {
     }
   }
   private previewOf(obj: THREE.Object3D): string | null {
-    const size = 192;
+    const size = 512;
     const r = this.renderer;
     const prevRT = r.getRenderTarget();
     const prevColor = new THREE.Color();
@@ -1129,7 +1140,7 @@ export class Game {
       const sz = box.getSize(new THREE.Vector3());
       clone.position.sub(c);
       const cam = new THREE.PerspectiveCamera(28, 1, 0.05, 60);
-      const d = Math.max(sz.x, sz.y, sz.z) * 2.5 * ((clone.userData.zoom as number) ?? 1);
+      const d = Math.max(sz.x, sz.y, sz.z) * 3;
       cam.position.set(d * 0.62, d * 0.5, d * 0.78);
       cam.lookAt(0, 0, 0);
       r.setRenderTarget(rt);
@@ -1145,7 +1156,16 @@ export class Game {
       const img = ctx.createImageData(size, size);
       for (let y = 0; y < size; y++) img.data.set(buf.subarray((size - 1 - y) * size * 4, (size - y) * size * 4), y * size * 4);
       ctx.putImageData(img, 0, 0);
-      return cv.toDataURL('image/png');
+      let x0 = size, y0 = size, x1 = -1, y1 = -1;
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (img.data[(y * size + x) * 4 + 3] > 12) {
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+      if (x1 < 0) return null;
+      const w = x1 - x0 + 1, h = y1 - y0 + 1, side = Math.ceil(Math.max(w, h) * 1.08);
+      const cut = document.createElement('canvas');
+      cut.width = cut.height = side;
+      cut.getContext('2d')!.drawImage(cv, x0, y0, w, h, (side - w) / 2, (side - h) / 2, w, h);
+      return cut.toDataURL('image/png');
     } catch (e) {
       console.warn('[shop] preview failed', e);
       return null;
@@ -1735,7 +1755,7 @@ export class Game {
     const W = window.innerWidth, H = window.innerHeight;
     const scr = (x: number, y: number, z: number) => { const v = new THREE.Vector3(x, y, z).project(this.camera); return { x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H }; };
     const l = scr(p.x - R * 1.1, topY, p.z), r = scr(p.x + R * 1.1, topY, p.z);
-    const top = scr(p.x, topY, p.z - R * 0.7).y, bottom = scr(p.x, p.y, p.z + R * 1.14).y;
+    const top = scr(p.x, topY, p.z - R * 1.15).y, bottom = scr(p.x, p.y, p.z + R * 1.14).y;
     const feet = scr(p.x, topY, p.z + 0.35).y, rim = scr(p.x, topY, p.z + R).y;
     const w = Math.max(200, r.x - l.x);
     const pillTop = Math.max(feet + 10, rim - 34);
@@ -1743,7 +1763,7 @@ export class Game {
     // PLAY chakra ke upar flat chipka hua, joote ke neeche/aage
     const s = this.chakra.scale.x;
     this.playDecal.setText(b.textContent || 'PLAY', b.classList.contains('wait'));
-    this.playDecal.place(p.x, topY + 0.015, p.z + 0.78 * s, 1.9 * s, dt);
+    this.playDecal.place(p.x, topY + 0.015, p.z, 2.64 * s, dt, this.chakra.rotation.y);
     b.classList.add('onChakra');
     b.style.setProperty('--tapW', `${Math.round(w)}px`);
     b.style.setProperty('--tapH', `${Math.round(height)}px`);
