@@ -46,7 +46,7 @@ const DEFAULTS: SaveData = {
   boost: '', offerDay: '', x2Run: false, quests: newQuests(), best: 0, coins: 0, tokens: 0, ownedRides: [], equippedRide: null, ownedBoards: [], board: '', ownedBikes: [], bike: '',
   soundEnabled: true, musicEnabled: true, quality: 'medium',
   tutorialSeen: false, language: 'en', controls: 'swipe', missionDate: '', missionProgress: 0, missionClaimed: false,
-  missions: [], missionSet: 0, unlockedChars: ['ember'], loginDate: '', loginDay: 0, diamonds: 0, ownedMaps: [], map: 'karachi', pendingSet: null,
+  missions: [], missionSet: 0, unlockedChars: ['sumilee', 'ember'], loginDate: '', loginDay: 0, diamonds: 0, ownedMaps: [], map: 'karachi', pendingSet: null,
 };
 
 export function loadSave(): SaveData {
@@ -90,7 +90,7 @@ export function loadSave(): SaveData {
               .map((m: any) => ({ k: m.k as MissionKind, target: Number(m.target), progress: Math.max(0, Number(m.progress) || 0) }))
           : [],
         missionSet: Math.max(0, Math.floor(Number(d.missionSet) || 0)),
-        unlockedChars: Array.isArray(d.unlockedChars) ? [...new Set<string>(['ember', ...d.unlockedChars.filter((v: unknown) => typeof v === 'string')])] : ['ember'],
+        unlockedChars: Array.isArray(d.unlockedChars) ? [...new Set<string>(['sumilee', 'ember', ...d.unlockedChars.filter((v: unknown) => typeof v === 'string')])] : ['sumilee', 'ember'],
         loginDate: typeof d.loginDate === 'string' ? d.loginDate : '',
         loginDay: Math.max(0, Math.min(6, Math.floor(Number(d.loginDay) || 0))),
         diamonds: Math.max(0, Math.floor(Number(d.diamonds) || 0)),
@@ -100,13 +100,13 @@ export function loadSave(): SaveData {
       };
     }
   } catch { /* ignore corrupt/old saves */ }
-  return { ...DEFAULTS, quests: newQuests(), ownedRides: [...DEFAULTS.ownedRides], ownedBoards: [], missions: [], unlockedChars: ['ember'], ownedMaps: [] };
+  return { ...DEFAULTS, quests: newQuests(), ownedRides: [...DEFAULTS.ownedRides], ownedBoards: [], missions: [], unlockedChars: ['sumilee', 'ember'], ownedMaps: [] };
 }
 
 /** Erase coins, unlocks and records; the player's settings stay. */
 export function resetProgress(d: SaveData) {
   const { soundEnabled, musicEnabled, quality, language, controls } = d;
-  writeSave({ ...DEFAULTS, quests: newQuests(), ownedRides: [], ownedBoards: [], missions: [], unlockedChars: ['ember'], ownedMaps: [], soundEnabled, musicEnabled, quality, language, controls });
+  writeSave({ ...DEFAULTS, quests: newQuests(), ownedRides: [], ownedBoards: [], missions: [], unlockedChars: ['sumilee', 'ember'], ownedMaps: [], soundEnabled, musicEnabled, quality, language, controls });
 }
 
 export function writeSave(d: SaveData) {
@@ -114,23 +114,28 @@ export function writeSave(d: SaveData) {
 }
 
 /** Character ids changed in v22 (English names) and K-Star was removed: carry an old save over. Returns true when the save was changed. */
-const RENAMED_CHARS: Record<string, string> = { hamza: 'ember', rafay: 'marble', bilal: 'cobalt', hoorain: 'coral', zoya: 'maple', mahira: 'lagoon' };
+const RENAMED_CHARS: Record<string, string> = { hamza: 'ember', rafay: 'marble', bilal: 'cobalt', hoorain: 'coral', zoya: 'maple', mahira: 'lagoon', obsidian: 'sumilee' };
 export function migrateChars(d: SaveData, validIds: string[]): boolean {
   const before = JSON.stringify([d.char, d.charV, d.coins, d.unlockedChars]);
-  if (d.charV !== 5) {
+  if ((d.charV ?? 0) < 5) {
     if (d.unlockedChars.includes('kstar')) d.coins += 600; // K-Star was bought for 600 coins: refunded
     d.unlockedChars = [...new Set(['ember', ...d.unlockedChars.map((id) => RENAMED_CHARS[id] ?? id).filter((id) => validIds.includes(id))])];
     const was = d.char ?? 'ember';
     d.char = (d.charV ?? 0) < 4 ? 'ember' : RENAMED_CHARS[was] ?? was; // saves older than v4 always started with the default hero
     d.charV = 5;
   }
+  // v147: Obsidian was replaced by Sumilee. The rename runs for every save (not only old ones), so nobody ends up on a missing hero.
+  d.unlockedChars = [...new Set(d.unlockedChars.map((id) => RENAMED_CHARS[id] ?? id))];
+  if (d.char) d.char = RENAMED_CHARS[d.char] ?? d.char;
+  if (d.charV !== 6) { d.char = 'sumilee'; d.charV = 6; } // Sumilee is the new first / default hero: equip her once, the player can switch back
   if (d.unlockedChars.includes('lagoon') && !validIds.includes('lagoon')) { // v62: Lagoon was replaced by Cotton (same kind of hero)
     d.unlockedChars = d.unlockedChars.filter((id) => id !== 'lagoon');
     if (validIds.includes('cotton') && !d.unlockedChars.includes('cotton')) d.unlockedChars.push('cotton');
   }
-  if (d.char === 'lagoon') d.char = validIds.includes('cotton') ? 'cotton' : 'ember';
-  if (!d.unlockedChars.includes('ember')) d.unlockedChars.push('ember'); // the default hero is always owned
-  if (!d.unlockedChars.includes(d.char ?? 'ember') || !validIds.includes(d.char ?? 'ember')) d.char = 'ember';
+  d.unlockedChars = d.unlockedChars.filter((id) => validIds.includes(id));
+  if (d.char === 'lagoon') d.char = validIds.includes('cotton') ? 'cotton' : 'sumilee';
+  for (const free of ['ember', 'sumilee']) if (!d.unlockedChars.includes(free)) d.unlockedChars.push(free); // the free heroes are always owned
+  if (!d.unlockedChars.includes(d.char ?? 'sumilee') || !validIds.includes(d.char ?? 'sumilee')) d.char = 'sumilee';
   return JSON.stringify([d.char, d.charV, d.coins, d.unlockedChars]) !== before;
 }
 

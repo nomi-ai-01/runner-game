@@ -295,7 +295,7 @@ export class Game {
     this.setReady(false);
     // the menu opens right away; the character appears as soon as its files arrive
     $('charName').textContent = 'Loading...';
-    this.playerLoad = this.player.load(this.save.char ?? 'ember').catch((err) => { console.warn('[Player] saved hero not available, using Ember', err); return this.player.load('ember'); }).then(() => {
+    this.playerLoad = this.player.load(this.save.char ?? 'sumilee').catch((err) => { console.warn('[Player] saved hero not available, using Sumilee', err); return this.player.load('sumilee'); }).then(() => {
       this.showCharName();
       this.refreshMenu();
     });
@@ -634,10 +634,10 @@ export class Game {
   }
 
   private picking = false;
-  private static readonly CHAR_PRICE: Record<string, number> = { ember: 0, marble: gold(70), cobalt: gold(90), lagoon: gold(130), obsidian: gold(160), cotton: gold(200) }; // gold bars only (economy.ts)
+  private static readonly CHAR_PRICE: Record<string, number> = { sumilee: 0, liveon: gold(110), junior: gold(100), ember: 0, marble: gold(70), cobalt: gold(90), lagoon: gold(130), cotton: gold(200) }; // gold bars only (economy.ts)
   // v44: hero stats (3 = normal, Zayn is unchanged). speed = star (2x) time, magnet / jet = power-up time, score = score gain
-  private static readonly STATS: Record<string, number[]> = { ember: [4, 2, 3, 3], marble: [2, 4, 2, 4], cobalt: [3, 3, 4, 3], lagoon: [3, 4, 4, 4], obsidian: [5, 5, 4, 5], cotton: [6, 5, 5, 6] };
-  private static readonly DESC: Record<string, string> = { ember: 'Fast feet, short magnet.', marble: 'Loves coins. Magnet master.', cobalt: 'Quick and balanced.', lagoon: 'Great at everything.', obsidian: 'Strong in every run.', cotton: 'The best of the best!' };
+  private static readonly STATS: Record<string, number[]> = { sumilee: [5, 5, 4, 5], liveon: [4, 4, 4, 5], junior: [4, 4, 5, 4], ember: [4, 2, 3, 3], marble: [2, 4, 2, 4], cobalt: [3, 3, 4, 3], lagoon: [3, 4, 4, 4], cotton: [6, 5, 5, 6] };
+  private static readonly DESC: Record<string, string> = { sumilee: 'Strong in every run.', liveon: 'Stylish and score-hungry.', junior: 'Quick on his feet.', ember: 'Fast feet, short magnet.', marble: 'Loves coins. Magnet master.', cobalt: 'Quick and balanced.', lagoon: 'Great at everything.', cotton: 'The best of the best!' };
   private stat(i: number) { return (Game.STATS[this.player.charId] ?? [3, 3, 3, 3])[i]; }
   private statMul(i: number, k = 0.08) { return 1 + (this.stat(i) - 3) * k; }
   // v45: a round 3D portrait of each hero, cut out of the game's own picture the first time that hero is shown on the Heroes page, then kept on the phone
@@ -1617,13 +1617,18 @@ export class Game {
 
   // v145: the PLAY button is written on the chakra the hero stands on (flat on its top, in front of his feet)
   private chakraDims?: { r: number; top: number };
+  private playHome?: { parent: HTMLElement; next: ChildNode | null };
   private placePlay() {
     const b = $('playBtn');
     const on = this.state === 'menu' && this.menuTab === 'play' && this.chakra.visible && !$('menu').classList.contains('panel-open');
     if (!on) {
       if (b.classList.contains('onChakra')) { b.classList.remove('onChakra'); b.style.cssText = ''; }
+      if (this.playHome) { this.playHome.parent.insertBefore(b, this.playHome.next); this.playHome = undefined; } // back into the bottom bar
       return;
     }
+    // v147: while it is written on the chakra the button lives directly in the full-screen #menu overlay, so its position is plain viewport coordinates
+    const menuEl = $('menu');
+    if (b.parentElement !== menuEl) { this.playHome = { parent: b.parentElement as HTMLElement, next: b.nextSibling }; menuEl.appendChild(b); }
     if (!this.chakraDims) {
       const box = new THREE.Box3().setFromObject(this.chakra);
       this.chakraDims = { r: (box.max.x - box.min.x) / 2, top: box.max.y - this.chakra.position.y };
@@ -1631,27 +1636,30 @@ export class Game {
     const { r, top } = this.chakraDims;
     this.camera.updateMatrixWorld();
     const p = this.chakra.position;
-    const c = new THREE.Vector3(p.x, p.y + top, p.z + r * 0.52).project(this.camera);
-    const l = new THREE.Vector3(p.x - r * 0.62, p.y + top, p.z + r * 0.52).project(this.camera);
-    const rr = new THREE.Vector3(p.x + r * 0.62, p.y + top, p.z + r * 0.52).project(this.camera);
+    const c = new THREE.Vector3(p.x, p.y + top, p.z + r * 0.80).project(this.camera);
+    const l = new THREE.Vector3(p.x - r * 0.62, p.y + top, p.z + r * 0.80).project(this.camera);
+    const rr = new THREE.Vector3(p.x + r * 0.62, p.y + top, p.z + r * 0.80).project(this.camera);
     const W = window.innerWidth, H = window.innerHeight;
     const cx = (c.x * 0.5 + 0.5) * W, cy = (-c.y * 0.5 + 0.5) * H;
     const wpx = Math.max(120, Math.abs(rr.x - l.x) * 0.5 * W);
     b.classList.add('onChakra');
     b.style.position = 'fixed';
-    b.style.width = `${wpx}px`;
+    b.style.width = `${wpx}px`; // explicit width: the containing block can be a narrow panel, and 'auto' would shrink the box and push the text sideways
     b.style.maxWidth = 'none';
-    b.style.fontSize = `${wpx * 0.36}px`;
+    b.style.setProperty('--playFs', `${Math.round(wpx * 0.25)}px`); // v147: big, fills the chakra face
     b.style.margin = '0';
     b.style.right = 'auto';
     b.style.bottom = 'auto';
     b.style.zIndex = '5';
-    b.style.transform = 'translate(-50%,-50%) perspective(520px) rotateX(52deg)';
-    // correct for any transformed ancestor: put the button's centre exactly on the chakra point
-    b.style.left = `${cx}px`; b.style.top = `${cy}px`;
+    b.style.transition = 'none';
+    // v147: place the flat (un-tilted) box first and correct for any transformed ancestor, then tilt it about its own centre
+    // (translate(-50%) before perspective() used to push the text sideways)
+    b.style.transform = 'none';
+    b.style.left = `${cx - b.offsetWidth / 2}px`; b.style.top = `${cy - b.offsetHeight / 2}px`;
     const rect = b.getBoundingClientRect();
     const dx = cx - (rect.left + rect.width / 2), dy = cy - (rect.top + rect.height / 2);
-    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) { b.style.left = `${cx + dx}px`; b.style.top = `${cy + dy}px`; }
+    if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) { b.style.left = `${cx - b.offsetWidth / 2 + dx}px`; b.style.top = `${cy - b.offsetHeight / 2 + dy}px`; }
+    b.style.transform = 'perspective(520px) rotateX(52deg)';
   }
 
   // ------------------------------------------------------------ power-ups

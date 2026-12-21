@@ -32,7 +32,7 @@ interface CharacterSet {
  * Bone names are identical (mixamorig:*), so every clip retargets by name; only the hips height has to be scaled to the character's size:
  *   ks = idle hip height of this character / 0.7317 (the character the Run / Jump / Slide / Die / Stumble / Idle clips were made on)
  *   zs = idle hip height / 0.8006 (Zayn: Fly / Kick were made on his rig)
- *   gs = idle hip height / 0.8952 (Obsidian: Fall / Land / Ride were made on his rig)
+ *   gs = idle hip height / 0.8952 (the rig the Fall / Land / Ride clips were made on)
  * `ownIdle`: the character has its own idle file (Idle.fbx inside its folder); otherwise the shared idle is used and scaled with `ks`.
  */
 
@@ -66,13 +66,13 @@ function smoothNormals(geo: THREE.BufferGeometry) {
   geo.setAttribute('normal', new THREE.BufferAttribute(out, 3));
 }
 
-function kid(id: string, name: string, ks: number, zs: number, gs: number): CharacterSet {
+function kid(id: string, name: string, ks: number, zs: number, gs: number, file = 'Character.fbx'): CharacterSet {
   const ns = ks * 0.87; // v84: the new Idle / Skateboarding clips were made on a rig whose idle hips are 0.841 high (the old shared clips: 0.7317)
   return {
     id,
     name,
     dir: `models/${id}/`,
-    main: 'Character.fbx',
+    main: file,
     mainHasRun: false,
     keepMaps: true,
     jumpLand: 0.73,
@@ -101,11 +101,14 @@ function kid(id: string, name: string, ks: number, zs: number, gs: number): Char
 // Ember is the default hero (Saffron and Coral were removed in v47); the other characters are selectable and unlocked with coins.
 const SETS: CharacterSet[] = [
   //        id          name        ks     zs     gs
+  // v147: Sumilee (Mixamo skeleton .glb, hips 0.867 high) is the first and default hero
+  kid('sumilee', 'Sumilee', 1.180, 1.079, 0.965, 'Character.glb'),
+  kid('liveon', 'Liveon', 0.708, 0.647, 0.579, 'Character.glb'), // v148: hips 0.52 m, meshopt + webp, lightweight
+  kid('junior', 'Junior', 0.749, 0.684, 0.612, 'Character.glb'), // v148: hips 0.55 m
   kid('ember', 'Ember', 0.689, 0.630, 0.563),
   kid('marble', 'Marble', 0.645, 0.590, 0.527),
   kid('cobalt', 'Cobalt', 0.689, 0.630, 0.563),
   // v62: Lagoon removed (her face texture is a tiny blurry patch); Cotton is the clean girl hero
-  kid('obsidian', 'Obsidian', 1.223, 1.118, 1.0), // its idle is the one the Fall / Land / Ride clips were made on: no scaling needed
   kid('cotton', 'Cotton', 1.441, 1.317, 1.178), // her supplied clip is a one-time "idle to walk", not a loop: she uses the shared idle
 ];
 /** Characters the menu can switch between. */
@@ -162,6 +165,7 @@ export class Player {
   private flyHands: { bone: THREE.Bone; bind: THREE.Quaternion; w: number }[] = [];
   private tmpFly = new THREE.Quaternion();
   private flyHandBlend = 0;
+  private tmpV = new THREE.Vector3();
   private jetpackBones: { bone: THREE.Bone; offset: THREE.Quaternion; bind: THREE.Quaternion; absolute: boolean }[] = [];
   /** upper-back bone + its bind pose (in `visual` space): the jetpack follows it, so it stays on the back in every pose (flying included) */
   private jetMount?: { bone: THREE.Object3D; bindQ: THREE.Quaternion; bindPos: THREE.Vector3 };
@@ -418,7 +422,7 @@ export class Player {
       let main: THREE.Group;
       let glbAnims: THREE.AnimationClip[] = [];
       try {
-        if (set.glbClips) {
+        if (set.glbClips || set.main.endsWith('.glb')) {
           const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${set.dir}${set.main}`);
           main = g.scene as THREE.Group;
           glbAnims = g.animations;
@@ -594,7 +598,20 @@ export class Player {
       if (!m) return;
       const bind = bone.quaternion.clone();
       const target = bind.clone();
-      if (m[2] === 'Arm' && !m[3]) target.multiply(new THREE.Quaternion().setFromAxisAngle(armDown, (m[1] === 'Left' ? -1 : 1) * 1.15));
+      if (m[2] === 'Arm' && !m[3]) {
+        // v147: pick the turning direction that really lowers the arm (it depends on how a rig's arm bones are oriented), so the arms always end at the hero's sides
+        const elbow = bone.children.find((c) => (c as THREE.Bone).isBone && /ForeArm$/.test(c.name));
+        const lowest = (sign: number) => {
+          const q = bind.clone().multiply(new THREE.Quaternion().setFromAxisAngle(armDown, sign * 1.15));
+          const keep = bone.quaternion.clone();
+          bone.quaternion.copy(q); bone.updateMatrixWorld(true);
+          const y = elbow ? elbow.getWorldPosition(this.tmpV).y : 0;
+          bone.quaternion.copy(keep); bone.updateMatrixWorld(true);
+          return y;
+        };
+        const sign = lowest(1) < lowest(-1) ? 1 : -1;
+        target.multiply(new THREE.Quaternion().setFromAxisAngle(armDown, sign * 1.15));
+      }
       this.flyHands.push({ bone, bind: target, w: 1 });
     });
     const X = new THREE.Vector3(1, 0, 0);
