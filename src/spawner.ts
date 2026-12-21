@@ -373,12 +373,21 @@ export class Spawner {
   /** v62: one jetpack coin pattern = THREE close lines side by side (same length as before: SKY_COUNT x SKY_GAP m), coins 1 m apart, lines 1.5 m apart */
   addSkyPattern(y: number, z0 = -C.SPAWN_DIST * 0.55) {
     const n = Math.round((SKY_COUNT * SKY_GAP) / 1.0);
-    // v160: separate little rows of 4 coins scattered over the lanes, with a clear gap (never one long snake)
-    for (let k = 0; k + 4 <= n; k += 11) {
-      this.skyLane = (this.skyLane + 1 + Math.floor(Math.random() * 2)) % 3;
-      for (let i = 0; i < 4; i++) this.dollars.add(C.LANES[this.skyLane], y, z0 - (k + i) * 1.0);
+    // lambi single line, phir narm S mor kar doosri lane; har teesri dafa do lines S shape mein
+    const two = ++this.skyTurn % 3 === 0;
+    let from = this.skyLane, to = from;
+    for (let k = 0; k < n; k++) {
+      const step = k % 30; // 18 seedhe coins, 12 coins ka mor
+      if (step === 18) to = from === 1 ? (Math.random() < 0.5 ? 0 : 2) : 1;
+      const m = step < 18 ? 0 : (1 - Math.cos((Math.PI * (step - 17)) / 12)) / 2;
+      const x = C.LANES[from] + (C.LANES[to] - C.LANES[from]) * m;
+      this.dollars.add(x, y, z0 - k);
+      if (two) this.dollars.add(x + (x > C.LANES[1] + 0.01 ? -1 : 1) * Math.abs(C.LANES[1] - C.LANES[0]), y, z0 - k);
+      if (step === 29) from = to;
     }
+    this.skyLane = to;
   }
+  private skyTurn = 0;
   private skyLane = 1;
 
   private makePowerObj(type: PowerType): THREE.Group | null {
@@ -604,8 +613,6 @@ export class Spawner {
     const first = this.obstacles.length;
     this.addTrain(x, z0 - 3.6, 7.2, 'br', 0, true);
     const car = this.obstacles[first];
-    const near2 = z0 - 7.2 - gap;
-    this.addTrain(x, near2 - 3.6, 7.2, 'br', 0, false);
     if (car?.walk) {
       for (let k = 0; k <= 6; k++) this.addCoin(x, car.y1 + 0.9 + 1.7 * Math.sin((Math.PI * k) / 6), z0 - 7.2 - (gap * k) / 6);
     }

@@ -950,11 +950,11 @@ export class Game {
         this.mapLoading = false;
         if (this.assets.cityReady) {
           this.cityTries = 0;
-          this.save.map = 'city'; writeSave(this.save); this.refreshMenu(); mapmsg('NEW CITY ready');
+          this.save.map = 'city'; writeSave(this.save); this.refreshMenu(); mapmsg('NEON NAGRI ready');
         } else if (++this.cityTries >= 2) {
           // second failed try: play the city with the files that did arrive (a missing file only means fewer cars / buildings)
           this.cityGaveUp = true;
-          this.save.map = 'city'; writeSave(this.save); this.refreshMenu(); mapmsg('NEW CITY ready (some files are missing: check your connection and reload)');
+          this.save.map = 'city'; writeSave(this.save); this.refreshMenu(); mapmsg('NEON NAGRI ready (some files are missing: check your connection and reload)');
         } else {
           this.refreshMenu(); mapmsg('Some city files did not load. Check your connection and tap USE again.');
         }
