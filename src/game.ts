@@ -1412,7 +1412,8 @@ export class Game {
       const owned = this.save.ownedBoards.includes(b.id);
       const on = owned && this.save.board === b.id && this.save.equippedRide === 'hoverboard';
       el.status.textContent = on ? 'IN USE' : owned ? 'OWNED' : '';
-      el.btn.innerHTML = on ? 'TAKE OFF' : owned ? 'USE' : `<img class="gi" src="tex/goldbar.webp" alt="gold">${b.price} BUY`;
+      el.btn.classList.toggle('using', on);
+      el.btn.innerHTML = on ? '\u2713 IN USE' : owned ? 'USE' : `<img class="gi" src="tex/goldbar.webp" alt="gold">${b.price} BUY`;
       el.btn.disabled = !owned && this.save.tokens < b.price;
     }
     for (const d of DOG_SKINS) {
@@ -1421,7 +1422,8 @@ export class Game {
       const owned = this.save.ownedDogs.includes(d.id);
       const on = owned && this.save.dog === d.id;
       el.status.textContent = on ? 'IN USE' : owned ? 'OWNED' : '';
-      el.btn.innerHTML = on ? 'IN USE' : owned ? 'USE' : `<img class="gi" src="tex/goldbar.webp" alt="gold">${d.price} BUY`;
+      el.btn.classList.toggle('using', on);
+      el.btn.innerHTML = on ? '\u2713 IN USE' : owned ? 'USE' : `<img class="gi" src="tex/goldbar.webp" alt="gold">${d.price} BUY`;
       el.btn.disabled = on || (!owned && this.save.tokens < d.price);
     }
     for (const b of BIKES) {
@@ -1430,7 +1432,8 @@ export class Game {
       const owned = this.save.ownedBikes.includes(b.id);
       const on = owned && this.save.bike === b.id && this.save.equippedRide === 'bike';
       el.status.textContent = on ? 'IN USE' : owned ? 'OWNED' : '';
-      el.btn.innerHTML = on ? 'TAKE OFF' : owned ? 'USE' : `<img class="gi" src="tex/goldbar.webp" alt="gold">${b.price} BUY`;
+      el.btn.classList.toggle('using', on);
+      el.btn.innerHTML = on ? '\u2713 IN USE' : owned ? 'USE' : `<img class="gi" src="tex/goldbar.webp" alt="gold">${b.price} BUY`;
       el.btn.disabled = !owned && this.save.tokens < b.price;
     }
     for (const ride of ['bike'] as const) {

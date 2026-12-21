@@ -65,6 +65,7 @@ export function renderQuests(s: SaveData, changed: () => void) {
   const chest = el('qChest') as HTMLButtonElement, got = x.claimed.includes('wAll'), ready = done === total && !got;
   chest.textContent = got ? '✓' : ready ? 'CLAIM' : 'VIEW';
   chest.disabled = got;
+  chest.classList.toggle('claim', ready);
   chest.onclick = () => { if (ready) pay('wAll', 1500, 3, 1, chest); else { tab = 'w'; renderQuests(s, changed); } };
   el('mulBox').classList.toggle('hidden', tab !== 'a');
   el('setCoins2').textContent = (s.coins >= 1e6 ? (s.coins / 1e6).toFixed(2) + 'M' : s.coins >= 1e4 ? (s.coins / 1e3).toFixed(1) + 'K' : String(s.coins));
