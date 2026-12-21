@@ -39,3 +39,11 @@ If you know them, add them here and to the Credits box in `index.html` (search f
 - "Dalmatian" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Used as a dog skin (`public/models/dog/Dalmatian.glb`): simplified to about 7k vertices, normal maps and clearcoat removed, textures as webp, only the Idle / Run / Bark clips kept.
 - "Siberian Husky" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Dog skin (`public/models/dog/Husky.glb`): simplified, normal maps and clearcoat removed, textures as webp, only Idle / Run / Bark kept.
 - "Beagle" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Dog skin (`public/models/dog/Beagle.glb`): simplified, normal maps and clearcoat removed, textures as webp, only Idle / Run / Bark kept.
+
+## v163 (CC-BY 4.0, via Sketchfab; resized and re-oriented)
+- "3D Hoverboard" - Rohit3Dasset
+- "HoverBoard" - carocrazy132
+- "XYZ Daily. Day 4. Hoverboard" - Olyona Kuznetsova
+- "Pegasus Hoverboard" - JadedDesign
+- "Scifi Jetpack" - iZnoGouD
+- "Z-3 Jetpack" - wewwuworks

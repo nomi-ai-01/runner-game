@@ -1,5 +1,9 @@
 # Changes
 
+## v159
+
+- Big 3D PLAY button on the chakra. Dog on game over moved to the left, pink score cards. Jetpack coins: pink, one straight line at a time, changing lanes.
+
 ## v158
 
 - Google login and cloud save (src/cloud.ts, firebase SDK loaded only on the leaderboard page). Needs the saves rule. Not tested against the real Firebase.
