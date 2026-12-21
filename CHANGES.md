@@ -1,5 +1,9 @@
 # Changes
 
+## v166
+
+- PLAY written in a ring on the chakra, turns with it. Shop previews cropped to fit, Dog House shows the dog, Buy buttons on one line.
+
 ## v165
 
 - Shop tabs and names on one line, one toggle knob, old title art removed from Settings, mission set box resized.

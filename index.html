@@ -1091,7 +1091,7 @@ html body #menu#menu:not(.panel-open) #playBtn#playBtn.onChakra{overflow:visible
 @keyframes tkPulse{50%{transform:translateX(-50%) scale(1.06)}}
 html body #over #overDog{width:130px!important;height:120px;align-self:flex-start;margin:0 auto 0 0}
 html body #over .o-mid>*{background:linear-gradient(160deg,#1b397b,#070c17 75%)!important;border-color:#ffd76a!important}
-</style><style>/* v165: fixes */
+</style><style>/* v166: fixes */
 html body #menu#menu#menu:not(.panel-open) #playBtn#playBtn#playBtn.onChakra::after{display:none!important}
 html body #over#over .card{overflow-x:hidden!important;touch-action:pan-y}
 html body #over#over .o-mid>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;width:100%!important}
@@ -1112,7 +1112,7 @@ html body #pageBack#pageBack::after{content:"\2039";position:absolute;inset:0;di
 html body #pageBack#pageBack svg{display:none!important}
 html body #menu [class*=set] h3,html body #menu [class*=set] > b:first-child{display:block;padding:8px 12px 0}
 </style>
-<style>/* v165: size/overflow */
+<style>/* v166: size/overflow */
 html body #menu#menu .shop-tabs button#_,html body #menu#menu#menu .shop-tabs button{font-size:9px!important;white-space:nowrap!important;letter-spacing:0!important;padding:0 1px!important;min-width:0!important}
 html body #menu#menu#menu .shop-item b,html body #menu#menu#menu .shop-item strong,html body #menu#menu#menu .shop-item .name{font-size:11px!important;white-space:nowrap!important;letter-spacing:0!important}
 html body #menu#menu#menu .srow input[type=checkbox]::before,html body #menu#menu#menu .srow input[type=checkbox]::after{content:none!important;display:none!important}
@@ -1126,6 +1126,17 @@ html body #menu#menu #missionList button{font-size:12px!important}
 <style>
 html body #menu#menu#menu [data-menu-panel=settings] .s-title{display:none!important}
 html body #menu#menu#menu .srow select{-webkit-appearance:none!important;appearance:none!important;text-align:center;text-align-last:center}
+</style>
+<style>/* v166 */
+html body #menu#menu#menu [data-menu-panel="shop"] .shop-item .preview,html body #menu#menu#menu [data-menu-panel="shop"] .shop-item .preview[data-dog]{height:118px!important;width:100%!important;overflow:hidden}
+html body #menu#menu#menu [data-menu-panel="shop"] .shop-item .preview img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;transform:none!important}
+html body #menu#menu#menu [data-menu-panel="shop"] .shop-item[data-cat=power] .preview img{width:72%!important;height:72%!important}
+html body #menu#menu#menu [data-menu-panel="shop"] .shop-item button:not(.tkHouse){display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;white-space:nowrap!important;align-items:center;justify-content:center;gap:3px!important;font-size:11px!important;letter-spacing:0!important;padding:0 2px!important}
+html body #menu#menu#menu [data-menu-panel="shop"] .shop-item button .gi,html body #menu#menu#menu [data-menu-panel="shop"] .shop-item button .cn{width:14px!important;height:14px!important;flex:none;margin:0!important}
+html body #menu#menu#menu [data-menu-panel="shop"] .shop-item.tkHouse{flex-direction:column;align-items:center;justify-content:flex-start;gap:6px}
+html body #menu#menu#menu [data-menu-panel="shop"] .tkHouse img{height:150px;max-width:100%;object-fit:contain}
+html body #menu#menu#menu .qrow em{margin:4px 8px 0 0!important;white-space:nowrap}
+html body #menu#menu #playBtn#playBtn#playBtn.onChakra{border-radius:50%!important;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
   <body>
@@ -1328,7 +1339,7 @@ html body #menu#menu#menu .srow select{-webkit-appearance:none!important;appeara
       })();
     </script>
     <script type="module" src="./src/main.ts"></script>
-  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v165</div>
+  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v166</div>
   <div id="creditsBox" hidden role="dialog" aria-label="Credits">
 <div class="cr-in"><h2>Credits</h2>
 <p>3D models from Sketchfab, CC BY 4.0 unless marked. Some were made smaller for this game.</p>
