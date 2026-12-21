@@ -1091,7 +1091,43 @@ html body #menu#menu:not(.panel-open) #playBtn#playBtn.onChakra{overflow:visible
 @keyframes tkPulse{50%{transform:translateX(-50%) scale(1.06)}}
 html body #over #overDog{width:130px!important;height:120px;align-self:flex-start;margin:0 auto 0 0}
 html body #over .o-mid>*{background:linear-gradient(160deg,#1b397b,#070c17 75%)!important;border-color:#ffd76a!important}
-</style></head>
+</style><style>/* v165: fixes */
+html body #menu#menu#menu:not(.panel-open) #playBtn#playBtn#playBtn.onChakra::after{display:none!important}
+html body #over#over .card{overflow-x:hidden!important;touch-action:pan-y}
+html body #over#over .o-mid>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;width:100%!important}
+html body #over#over .o-box{width:100%!important;min-width:0!important;margin:0!important;padding:30px 8px 14px!important}
+html body #over#over .o-mid>div{background:none!important;border:0!important}
+html body #over#over #homeBtn{font-size:10px!important;text-indent:0!important;white-space:nowrap;overflow:visible!important}
+html body #over#over #homeBtn::after,html body #over#over #shareBtn::after{width:18px!important;height:18px!important;flex:0 0 18px}
+html body #over#over .o-box small{font-size:11px!important}
+html body #over#over .o-box .big{font-size:clamp(20px,6.5vw,30px)!important}
+html body #over#over .o-row img{width:26px}
+html body #over#over .o-row b{font-size:16px}
+html body #over#over #homeBtn,html body #over#over #shareBtn{width:100%!important;min-width:0!important;gap:4px;padding:0 4px!important}
+</style>
+<style>
+html body #toast#toast{left:12px!important;right:12px!important;white-space:normal!important;text-align:center!important;line-height:1.3!important;font-size:17px!important}
+html body #pageBack#pageBack{position:relative}
+html body #pageBack#pageBack::after{content:"\2039";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 40px/1 system-ui;color:#fff;padding-bottom:6px}
+html body #pageBack#pageBack svg{display:none!important}
+html body #menu [class*=set] h3,html body #menu [class*=set] > b:first-child{display:block;padding:8px 12px 0}
+</style>
+<style>/* v165: size/overflow */
+html body #menu#menu .shop-tabs button#_,html body #menu#menu#menu .shop-tabs button{font-size:9px!important;white-space:nowrap!important;letter-spacing:0!important;padding:0 1px!important;min-width:0!important}
+html body #menu#menu#menu .shop-item b,html body #menu#menu#menu .shop-item strong,html body #menu#menu#menu .shop-item .name{font-size:11px!important;white-space:nowrap!important;letter-spacing:0!important}
+html body #menu#menu#menu .srow input[type=checkbox]::before,html body #menu#menu#menu .srow input[type=checkbox]::after{content:none!important;display:none!important}
+html body #menu#menu#menu .srow select{width:112px!important;min-width:112px!important;font-size:12px!important;padding:0 4px!important;text-overflow:clip}
+html body #menu#menu #mulBox{width:100%!important;max-width:340px!important;box-sizing:border-box!important;margin-left:auto!important;margin-right:auto!important}
+html body #menu#menu #missionHead{display:block;padding:8px 10px 2px}
+html body #menu#menu #missionList *{letter-spacing:0!important}
+html body #menu#menu #missionList span{font-size:12px!important}
+html body #menu#menu #missionList button{font-size:12px!important}
+</style>
+<style>
+html body #menu#menu#menu [data-menu-panel=settings] .s-title{display:none!important}
+html body #menu#menu#menu .srow select{-webkit-appearance:none!important;appearance:none!important;text-align:center;text-align-last:center}
+</style>
+</head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe3ff"/><stop offset="1" stop-color="#1f6bff"/></linearGradient>
@@ -1292,7 +1328,7 @@ html body #over .o-mid>*{background:linear-gradient(160deg,#1b397b,#070c17 75%)!
       })();
     </script>
     <script type="module" src="./src/main.ts"></script>
-  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v163</div>
+  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v165</div>
   <div id="creditsBox" hidden role="dialog" aria-label="Credits">
 <div class="cr-in"><h2>Credits</h2>
 <p>3D models from Sketchfab, CC BY 4.0 unless marked. Some were made smaller for this game.</p>

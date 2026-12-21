@@ -1,5 +1,13 @@
 # Changes
 
+## v165
+
+- Shop tabs and names on one line, one toggle knob, old title art removed from Settings, mission set box resized.
+
+## v164
+
+- Game over no longer scrolls sideways. PLAY lies flat on the chakra; a slide does not start the game. Police uses Run.fbx. Ramp keeps support while jumping (not play-tested). Toast wraps, back arrow added.
+
 ## v159
 
 - Big 3D PLAY button on the chakra. Dog on game over moved to the left, pink score cards. Jetpack coins: pink, one straight line at a time, changing lanes.
