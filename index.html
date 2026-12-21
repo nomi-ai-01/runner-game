@@ -1218,6 +1218,31 @@ html body #menu#menu#menu#menu [data-menu-panel="shop"] .shop-item.tkHouse{heigh
 html body #menu#menu#menu#menu [data-menu-panel="shop"] .tkHouse .house3d{align-self:stretch}
 #tkPage{background:url(ui/kit/bg.webp) top center/100% 100% no-repeat,#06205e!important;padding-top:64px!important;box-sizing:border-box}
 </style>
+<style>/* v173: mission boxes, settings icons, game over */
+html body #menu#menu#menu#menu .qrow.qrow,html body #menu#menu#menu#menu #mulBox .mrow.mrow{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) 62px!important;grid-template-rows:auto auto!important;column-gap:6px;align-content:center;align-items:center;min-height:96px!important;padding:11px 8% 12px 27%!important}
+html body #menu#menu#menu#menu .qrow>img,html body #menu#menu#menu#menu #mulBox .mrow>img{grid-column:auto!important;grid-row:auto!important;position:absolute!important;left:14.6%!important;right:auto!important;top:50%;translate:-50% -50%;width:36px!important;height:36px!important;object-fit:contain;margin:0!important}
+html body #menu#menu#menu#menu .qrow>div{grid-column:1!important;grid-row:2!important;min-width:0}
+html body #menu#menu#menu#menu .qrow>em{grid-column:1/-1!important;grid-row:1!important;justify-self:end;white-space:nowrap;margin:0 0 3px!important;font-size:11px!important;line-height:14px}
+html body #menu#menu#menu#menu .qrow>em img,html body #menu#menu#menu#menu .qrow>em svg,html body #menu#menu#menu#menu .qrow>em .cn{width:13px!important;height:13px!important;vertical-align:-2px}
+html body #menu#menu#menu#menu .qrow>button{grid-column:2!important;grid-row:2!important}
+html body #menu#menu#menu#menu #mulBox .mrow>div{grid-column:1!important;grid-row:1/span 2!important;min-width:0}
+html body #menu#menu#menu#menu #mulBox .mrow>button{grid-column:2!important;grid-row:1/span 2!important}
+html body #menu#menu#menu#menu .qrow>button,html body #menu#menu#menu#menu #mulBox .mrow>button{width:62px!important;min-width:0!important;height:34px!important;min-height:34px!important;padding:0!important;margin:0!important;justify-self:end;font-size:12px!important}
+html body #menu#menu#menu#menu .qrow>div span,html body #menu#menu#menu#menu #mulBox .mrow>div span{display:block;font-size:12px!important;line-height:1.25;overflow-wrap:anywhere}
+html body #menu#menu#menu#menu .qrow p,html body #menu#menu#menu#menu #mulBox .mrow p{box-sizing:border-box;width:100%!important;overflow:hidden!important;border-image:none!important;border:2px solid #4e9cf0!important;border-radius:9px!important;background:#04123c!important}
+html body #menu#menu#menu#menu .qrow p i,html body #menu#menu#menu#menu #mulBox .mrow p i{left:0!important;max-width:100%!important;height:100%!important;border-image:none!important;border:0!important;background:linear-gradient(#9cff6a,#27b52a)!important}
+html body #menu#menu#menu#menu .qrow p b,html body #menu#menu#menu#menu #mulBox .mrow p b{line-height:12px!important;white-space:nowrap}
+html body #menu#menu#menu#menu #mulBox{box-sizing:border-box;max-width:100%;padding-left:6px!important;padding-right:6px!important}
+html body #menu#menu#menu#menu [data-menu-panel="settings"] .srow{padding-left:14%!important;padding-right:12%!important}
+html body #menu#menu#menu#menu [data-menu-panel="settings"] .srow>img{width:34px!important;height:34px!important;flex:none;object-fit:contain}
+html body #menu#menu#menu#menu [data-menu-panel="settings"] #resetBtn{width:88px!important;height:34px!important;min-height:34px!important}
+html body #over#over#over#over .o-box{box-sizing:border-box;padding:46px 20px 22px!important}
+html body #over .o-row img{width:24px!important;height:30px!important;object-fit:contain!important;flex:none}
+html body #over .o-box .big{font-size:24px!important;line-height:1.15!important}
+html body #over .o-box small{line-height:1.2!important}
+html body #menu#menu#menu#menu [data-menu-panel="missions"] .s-title{display:none!important}
+#build-ver{pointer-events:auto!important;padding:6px}
+</style>
 </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1418,8 +1443,21 @@ html body #menu#menu#menu#menu [data-menu-panel="shop"] .tkHouse .house3d{align-
         }, 12000);
       })();
     </script>
-    <script type="module" src="./src/main.ts"></script>
-  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v172</div>
+    <script>/* v173: owner test mode (tap the version number 7 times) */
+(function(){var S='karachi-dash-3d-save',F='trk-owner',B='trk-owner-backup';
+try{var on=localStorage.getItem(F)==='1',raw=localStorage.getItem(S),bak=localStorage.getItem(B);
+if(on){if(bak===null)localStorage.setItem(B,raw||'{}');var d=JSON.parse(raw||'{}');d.coins=999999;d.tokens=9999;d.diamonds=999;localStorage.setItem(S,JSON.stringify(d));
+var of=window.fetch;window.fetch=function(u,o){return o&&o.method==='PATCH'&&String(u).indexOf('/saves/')>-1?Promise.reject(new Error('owner mode')):of.apply(this,arguments);};}
+else if(bak!==null){localStorage.setItem(S,bak);localStorage.removeItem(B);}}catch(e){}
+var n=0,t=0;document.addEventListener('click',async function(e){if(!e.target||e.target.id!=='build-ver')return;
+var now=Date.now();n=now-t<1500?n+1:1;t=now;if(n<7)return;n=0;
+if(localStorage.getItem(F)==='1'){if(confirm('Owner mode band karein?')){localStorage.removeItem(F);location.reload();}return;}
+var c=prompt('Owner code');if(!c)return;
+var x=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(c.trim()));
+if(Array.from(new Uint8Array(x),function(v){return v.toString(16).padStart(2,'0')}).join('')==='bd18562a3ec1b73019659845135a785f3b8340da48661a667014e69f046e5456'){localStorage.setItem(F,'1');location.reload();}else alert('Ghalat code');});})();
+</script>
+<script type="module" src="./src/main.ts"></script>
+  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v173</div>
   <div id="creditsBox" hidden role="dialog" aria-label="Credits">
 <div class="cr-in"><h2>Credits</h2>
 <p>3D models from Sketchfab, CC BY 4.0 unless marked. Some were made smaller for this game.</p>
