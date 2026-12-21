@@ -1,5 +1,9 @@
 # Changes
 
+## v167
+
+- Chakra tap area fixed (zoom). Game over boxes redrawn. Jetpack coins in long S lines. Standing car after the city ramp removed. New City renamed Neon Nagri.
+
 ## v166
 
 - PLAY written in a ring on the chakra, turns with it. Shop previews cropped to fit, Dog House shows the dog, Buy buttons on one line.
