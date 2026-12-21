@@ -1,3 +1,4 @@
+import { initPremium, recordRun, addDogHouse, showOverDog } from './premium';
 import { makeChakraPlatform } from './chakraPlatform';
 import { PlayDecal } from './playDecal';
 import { DOG_SKINS, dogSkin } from './dogSkins';
@@ -194,7 +195,7 @@ export class Game {
     this.scene.add(this.world.root);
     this.spawner = new Spawner(this.scene, assets);
     this.spawner.setEquippedRide(this.save.equippedRide);
-    this.spawner.onHorn = () => audio.horn();
+    this.spawner.onHorn = (x) => { if (Math.abs(x - this.player.x) < 1) audio.horn(); };
     this.spawner.onPoliceSiren = () => audio.policeSiren();
     this.spawner.onAmbulanceSiren = () => audio.ambulanceSiren();
     this.player = new Player(assets);
@@ -266,6 +267,16 @@ export class Game {
     this.resize();
     this.bindInput();
     this.bindUi();
+    setTimeout(initPremium, 0);
+    addDogHouse(() => this.save.dog, () => audio.bark()); // after the side buttons exist
+    // the phone's tab switcher / recent apps does not always hide the page: stop all sound when it loses focus
+    const quiet = () => { if (this.state === 'run' && !this.paused) this.setPaused(true); audio.suspend(); };
+    const wake = () => { if (!document.hidden && !this.paused) audio.resume(); };
+    window.addEventListener('blur', quiet);
+    window.addEventListener('pagehide', quiet);
+    document.addEventListener('freeze', quiet);
+    window.addEventListener('focus', wake);
+    window.addEventListener('pointerdown', wake);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         if (this.state === 'run' && !this.paused) this.setPaused(true);
@@ -696,6 +707,11 @@ export class Game {
     act.classList.toggle('sel', owned);
     $('heroThumbs').innerHTML = CHARACTERS.map((c) => `<button data-hid="${c.id}" class="${c.id === id ? 'cur' : ''}">${this.faceSrc(c.id) ? `<img class="face" src="${this.faceSrc(c.id)}" alt="">` : `<em>${c.name[0]}</em>`}<span>${c.name}</span>${this.isOwned(c.id) ? '<small class="pr own">&#10003;</small>' : `<small class="pr"><img class="gi" src="tex/goldbar.webp" alt=""> ${this.charPrice(c.id)}</small><i class="lockicon"></i>`}</button>`).join('');
   }
+  /** all three currencies on the Exchange page */
+  private showBalances() {
+    const e = document.getElementById('xbal');
+    if (e) e.innerHTML = `<span>\u{1FA99} ${fmt(this.save.coins)}<br>COINS</span><span><img class="gi" src="tex/goldbar.webp" alt=""> ${fmt(this.save.tokens)}<br>GOLD</span><span>\u{1F48E} ${fmt(this.save.diamonds)}<br>DIAMOND</span>`;
+  }
   private charPrice(id: string) { return Game.CHAR_PRICE[id] ?? gold(60); } // gold bars
   private isOwned(id: string) { return this.save.unlockedChars.includes(id); }
   private showCharName() {
@@ -866,6 +882,7 @@ export class Game {
     document.getElementById('menu')?.classList.toggle('page-set', tab === 'settings' || tab === 'missions' || tab === 'shop' || tab === 'maps' || tab === 'exchange' || tab === 'rewards');
     if (tab === 'missions') this.ensureDailyMission();
     document.getElementById('hub')?.classList.add('hidden');
+    this.showBalances();
     const titles: Record<string, string> = { characters: 'HEROES', shop: 'SHOP', missions: 'MISSIONS', settings: 'SETTINGS', maps: 'MAPS', exchange: 'EXCHANGE', rewards: 'REWARDS' };
     const pt = document.getElementById('pageTitle');
     if (pt) pt.textContent = titles[tab] ?? '';
@@ -887,7 +904,7 @@ export class Game {
     }
     // v86: exchange both ways (rates in economy.ts): coins -> gold -> diamond and back
     const xmsg = (t: string) => { const e = document.getElementById('xmsg'); if (e) e.textContent = t; };
-    const done = (t: string) => { writeSave(this.save); audio.milestone(); this.refreshMenu(); xmsg(t); };
+    const done = (t: string) => { writeSave(this.save); audio.milestone(); this.refreshMenu(); this.showBalances(); xmsg(t); };
     const buyGold = (n: number) => {
       if (this.save.coins < n * ECON.coinsPerGold) { xmsg('Not enough coins'); return; }
       this.save.coins -= n * ECON.coinsPerGold; this.save.tokens += n; done(`+${n} GOLD`);
@@ -1455,6 +1472,7 @@ export class Game {
     if (this.x2Coins || this.pendingBoost) { this.save.x2Run = false; this.save.boost = ''; writeSave(this.save); }
     this.goldRun = 0;
     this.score = 0;
+    this.runId = Date.now();
     this.shake = 0;
     this.deadT = 0; this.viewCleared = false;
     this.newBestRun = false;
@@ -1572,7 +1590,8 @@ export class Game {
       this.walk(dt, dz);
       this.player.floorY = this.spawner.surfaceAt(this.player.x, this.player.y, this.player.previousSupport());
       this.player.update(dt, this.speed);
-      this.dog.update(dt, this.speed, this.player, this.stumbleT > 0); // chases for the 5 s after a stumble
+      if (this.elapsed > 0.1 && this.elapsed - dt <= 0.1) { audio.policeWhistle(); audio.bark(); } // start of a run
+      this.dog.update(dt, this.speed, this.player, this.stumbleT > 0 || this.elapsed < 5); // chases for the 5 s after a stumble
       this.police.chase(dt, this.player.x, this.player.floorY < 0.05 && this.player.hover <= 0, this.stumbleT > 0 || this.elapsed < 5); // v153: the police is seen behind the runner at the start of a run
       this.updatePower(dt);
       // footsteps: one per stride while running on the ground (not while sliding, flying or riding)
@@ -1712,7 +1731,8 @@ export class Game {
     const topY = p.y + 0.4 * sc + 0.006;
     const zc = p.z + R * 0.58;
     this.playDecal.setText(b.textContent || 'PLAY', b.classList.contains('wait'));
-    this.playDecal.place(p.x, topY, zc, R * 1.45, dt);
+    const a = this.chakra.rotation.y, off = zc - p.z; // turns with the chakra
+    this.playDecal.place(p.x + Math.sin(a) * off, topY, p.z + Math.cos(a) * off, R * 1.45, dt, a);
     this.camera.updateMatrixWorld();
     const c = new THREE.Vector3(p.x, topY, zc).project(this.camera);
     const l = new THREE.Vector3(p.x - R * 0.62, topY, zc).project(this.camera);
@@ -1916,7 +1936,10 @@ export class Game {
     }
   }
 
+  private runId = 0;
   private showGameOver() {
+    recordRun(this.runId, this.score, this.coinsRun);
+    setTimeout(() => { if (this.state === 'dead') showOverDog(this.save.dog, () => audio.bark()); }, 0); // after the card is shown
     this.player.showGameOverPose(); // v125: all crash types transition to the selected hero's sad defeated animation
     $('overScore').textContent = String(this.score);
     $('overBest').textContent = String(this.save.best);

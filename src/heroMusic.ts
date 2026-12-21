@@ -33,7 +33,7 @@ setInterval(() => {
   if (!track && !loading && document.body.classList.contains('ready') && performance.now() - t0 > 6000) load();
   const panel = document.querySelector<HTMLElement>('[data-menu-panel="characters"]');
   const a = audio as unknown as { musicEnabled: boolean; muted: boolean };
-  const want = !!panel && panel.offsetParent !== null && !document.hidden && a.musicEnabled && !a.muted;
+  const want = !!panel && panel.offsetParent !== null && !document.hidden && !(a as unknown as { suspended: boolean }).suspended && a.musicEnabled && !a.muted;
   if (!want) {
     track?.pause();
     return;

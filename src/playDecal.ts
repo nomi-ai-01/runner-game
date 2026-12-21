@@ -180,7 +180,8 @@ export class PlayDecal {
   }
 
   /** world placement: centre on the top face of the chakra, width in metres */
-  place(x: number, y: number, z: number, width: number, dt: number) {
+  place(x: number, y: number, z: number, width: number, dt: number, yaw = 0) {
+    this.mesh.rotation.z = yaw;
     this.mesh.position.set(x, y, z);
     this.mesh.scale.set(width, width, 1);
     this.pulse += dt;

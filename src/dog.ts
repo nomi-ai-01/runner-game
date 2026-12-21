@@ -118,7 +118,7 @@ export class Dog {
       for (const t of barkClip?.tracks ?? []) {
         const [name, prop] = t.name.split('.');
         const bone = model.getObjectByName(name);
-        if (bone && prop === 'quaternion' && /neck|head|jaw|mouth/i.test(name)) {
+        if (bone && prop === 'quaternion' && /jaw|mouth/i.test(name)) {
           bark.push({ bone, at: (t as THREE.KeyframeTrack & { createInterpolant(): THREE.Interpolant }).createInterpolant() });
         }
       }

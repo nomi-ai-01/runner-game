@@ -266,7 +266,7 @@ export function installExtras(game: unknown) {
   const modes = ['day', 'night', 'rain'] as const;
   const op = (n: string) => `ui/op/T_OPI_${n}.webp`; // v84: the game's 3D icons
   const icons = { day: op('Sun'), night: op('Moon'), rain: op('Water') };
-  const setIcon = (b: HTMLElement, url: string) => { b.style.background = `url("${url}") center/78% no-repeat, linear-gradient(#5cb8ff,#1f6fe0 46%,#0b3a9e 54%,#1552c4)`; b.textContent = ''; };
+  const setIcon = (b: HTMLElement, url: string) => { b.style.background = `url("${url}") center/78% no-repeat, linear-gradient(#ff5fb8,#8a0f5c 55%,#16040f)`; b.textContent = ''; };
   const saved = get('trackoo_sky') as (typeof modes)[number] | null;
   let mode: (typeof modes)[number] = saved && modes.includes(saved) ? saved : 'day';
   setIcon(skyBtn, icons[mode]);

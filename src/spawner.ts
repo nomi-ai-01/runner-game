@@ -155,7 +155,7 @@ export class Spawner {
   }
   obstacles: Obstacle[] = [];
   ambient: Ambient[] = [];
-  onHorn: () => void = () => {};
+  onHorn: (x: number) => void = () => {};
   onPoliceSiren: () => void = () => {};
   onAmbulanceSiren: () => void = () => {};
   private ambT = [2, 5];
@@ -297,9 +297,9 @@ export class Spawner {
       o.pz = o.z;
       o.z += dz + o.vz * dt;
       o.obj.position.z = o.z;
-      if (o.vz > 0 && !o.horned && o.z - o.len / 2 > -70) {
+      if (o.vz > 0 && !o.horned && o.obj.position.z < 0 && o.z - o.len / 2 > -70) {
         o.horned = true;
-        this.onHorn();
+        this.onHorn(o.obj.position.x);
       }
       if (o.z - o.len / 2 > 16) {
         this.scene.remove(o.obj);
@@ -312,6 +312,7 @@ export class Spawner {
       for (let i = pool.items.length - 1; i >= 0; i--) {
         const c = pool.items[i];
         c.z += dz;
+        if (pool === this.dollars) c.x += 0.3 * (Math.sin(c.z * 0.35) - Math.sin((c.z - dz) * 0.35));
         if (this.magnetOn && c.z > -26 && c.z < 0.3 && (pool !== this.dollars || Math.abs(c.x - this.mx) < 1.3)) { // v84: sky coins are only pulled from the lane you are in
           // magnet: coins fly to the runner
           const k = Math.min(1, dt * 10);
@@ -553,7 +554,7 @@ export class Spawner {
       rowLen = 0;
       for (const l of blocked) {
         const style = STYLES[Math.floor(Math.random() * STYLES.length)];
-        const ramp = (style === 'br' || style === 'lhb') && Math.random() < 0.5;
+        const ramp = (style === 'br' || style === 'lhb') && Math.random() < 0.3;
         // v107: New City shows separate vehicles, not a train-long convoy (two only where a ramp leads onto the roofs)
         const len = isContainer ? 6.6 : this.cityMode ? (ramp ? 14.4 : 7.2) : this.lenFor(style, false);
         rowLen = Math.max(rowLen, len);
@@ -564,9 +565,9 @@ export class Spawner {
         else {
           // moving trains rush towards the player, only in lanes with nothing ahead
           // (a lot of trains just stand still, only some rush at the player)
-          const vz = 12 + Math.random() * 4 + diff * 26; // v143: faster oncoming trains
+          const vz = 18 + Math.random() * 5 + diff * 30; // v143: faster oncoming trains
           // // v136: trains come slowly at the start and get faster the further you run
-          const moving = dist > 50 && this.canRush(lx, vz, speed) && this.rushOk(l, dist) && Math.random() < (this.cityMode && !ramp ? 0.85 : Math.min(0.88, 0.55 + diff * 0.35)); // v133: New City: cars mostly drive, not stand
+          const moving = dist > 50 && this.canRush(lx, vz, speed) && this.rushOk(l, dist) && Math.random() < (this.cityMode && !ramp ? 0.85 : Math.min(0.7, 0.38 + diff * 0.3)); // v133: New City: cars mostly drive, not stand
           if (moving) {
             const mlen = this.cityMode ? 7.2 : this.lenFor(style, true);
             this.addTrain(lx, z0 - mlen / 2, mlen, style, vz);
