@@ -363,7 +363,10 @@ export class Game {
       const raw = this.clock.getDelta();
       const dt = THREE.MathUtils.clamp(raw, 0, 0.05);
       if (this.contextLost || this.renderer.getContext().isContextLost()) return;
-      this.update(dt);
+      // v174: at high speed (2x star) one slow frame could move 2-4 m and skip past the ramp top, so the runner fell into the train.
+      // The run is now updated in small steps: never more than 0.8 m at a time.
+      const steps = this.state === 'run' && !this.paused ? Math.max(1, Math.ceil((this.speed * dt) / 0.8)) : 1;
+      for (let i = 0; i < steps; i++) this.update(dt / steps);
       this.updateRatio(raw);
       if (this.state === 'menu' && this.menuTab === 'characters') this.heroStage.render(this.renderer, this.scene, this.camera, this.player.root, this.podium, (this.player as unknown as { shadow?: THREE.Object3D }).shadow, C.VISUAL_H);
       else this.renderer.render(this.scene, this.camera);
@@ -1412,8 +1415,7 @@ export class Game {
       const owned = this.save.ownedBoards.includes(b.id);
       const on = owned && this.save.board === b.id && this.save.equippedRide === 'hoverboard';
       el.status.textContent = on ? 'IN USE' : owned ? 'OWNED' : '';
-      el.btn.classList.toggle('using', on);
-      el.btn.innerHTML = on ? '\u2713 IN USE' : owned ? 'USE' : `<img class="gi" src="tex/goldbar.webp" alt="gold">${b.price} BUY`;
+      el.btn.innerHTML = on ? 'TAKE OFF' : owned ? 'USE' : `<img class="gi" src="tex/goldbar.webp" alt="gold">${b.price} BUY`;
       el.btn.disabled = !owned && this.save.tokens < b.price;
     }
     for (const d of DOG_SKINS) {
@@ -1422,8 +1424,7 @@ export class Game {
       const owned = this.save.ownedDogs.includes(d.id);
       const on = owned && this.save.dog === d.id;
       el.status.textContent = on ? 'IN USE' : owned ? 'OWNED' : '';
-      el.btn.classList.toggle('using', on);
-      el.btn.innerHTML = on ? '\u2713 IN USE' : owned ? 'USE' : `<img class="gi" src="tex/goldbar.webp" alt="gold">${d.price} BUY`;
+      el.btn.innerHTML = on ? 'IN USE' : owned ? 'USE' : `<img class="gi" src="tex/goldbar.webp" alt="gold">${d.price} BUY`;
       el.btn.disabled = on || (!owned && this.save.tokens < d.price);
     }
     for (const b of BIKES) {
@@ -1432,8 +1433,7 @@ export class Game {
       const owned = this.save.ownedBikes.includes(b.id);
       const on = owned && this.save.bike === b.id && this.save.equippedRide === 'bike';
       el.status.textContent = on ? 'IN USE' : owned ? 'OWNED' : '';
-      el.btn.classList.toggle('using', on);
-      el.btn.innerHTML = on ? '\u2713 IN USE' : owned ? 'USE' : `<img class="gi" src="tex/goldbar.webp" alt="gold">${b.price} BUY`;
+      el.btn.innerHTML = on ? 'TAKE OFF' : owned ? 'USE' : `<img class="gi" src="tex/goldbar.webp" alt="gold">${b.price} BUY`;
       el.btn.disabled = !owned && this.save.tokens < b.price;
     }
     for (const ride of ['bike'] as const) {

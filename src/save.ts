@@ -5,6 +5,10 @@ export interface MissionState { k: MissionKind; target: number; progress: number
 const MISSION_KINDS: MissionKind[] = ['coins', 'dist', 'jumps', 'slides', 'powers'];
 
 import { newQuests, type Quests } from './quests';
+import { CHARACTERS } from './player';
+import { BOARDS } from './boards';
+import { BIKES } from './bikes';
+import { DOG_SKINS } from './dogSkins';
 
 export interface SaveData {
   boost: string;
@@ -51,7 +55,20 @@ const DEFAULTS: SaveData = {
   missions: [], missionSet: 0, unlockedChars: ['sumilee', 'ember'], loginDate: '', loginDay: 0, diamonds: 0, ownedMaps: [], map: 'karachi', ownedDogs: ['terrier'], dog: 'terrier', pendingSet: null,
 };
 
+// v174: owner test mode. ON only when the file .env.local holds VITE_OWNER=1 (keep that file private, never use it for the Play Store build)
+const OWNER = import.meta.env.VITE_OWNER === '1';
+function ownerUnlock(d: SaveData): SaveData {
+  if (!OWNER) return d;
+  return {
+    ...d, coins: 9999999, tokens: 99999, diamonds: 99999,
+    unlockedChars: CHARACTERS.map((c) => c.id), ownedMaps: ['city'], ownedDogs: DOG_SKINS.map((x) => x.id),
+    ownedBoards: BOARDS.map((x) => x.id), ownedBikes: BIKES.map((x) => x.id), ownedRides: ['hoverboard', 'bike'],
+  };
+}
 export function loadSave(): SaveData {
+  return ownerUnlock(readSave());
+}
+function readSave(): SaveData {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {

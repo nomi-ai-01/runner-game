@@ -1248,7 +1248,7 @@ export class Player {
       // jetpack: glide up to the hover height and stay there
       this.y += (this.hover - this.y) * (1 - Math.exp(-dt * 4));
       this.vy = 0;
-    } else if (this.y < fl && this.vy <= 0) this.y = fl; // walking up a ramp: stay on its surface
+    } else if (this.y < fl && (this.vy <= 0 || fl > 0)) this.y = fl; // v174: a ramp rises faster than a jump at high speed: never sink under it, also while jumping
     if (this.alive && this.actions.fly) {
       // a real flying clip exists (Fly.fbx): use it while the jetpack is on
       if (this.hover > 0 && this.current !== 'fly') this.play('fly');
