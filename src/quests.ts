@@ -67,7 +67,7 @@ export function renderQuests(s: SaveData, changed: () => void) {
   chest.disabled = got;
   chest.onclick = () => { if (ready) pay('wAll', 1500, 3, 1, chest); else { tab = 'w'; renderQuests(s, changed); } };
   el('mulBox').classList.toggle('hidden', tab !== 'a');
-  el('setCoins2').textContent = String(s.coins);
+  el('setCoins2').textContent = (s.coins >= 1e6 ? (s.coins / 1e6).toFixed(2) + 'M' : String(s.coins));
   el('setGold2').textContent = String(s.tokens);
   document.querySelectorAll<HTMLButtonElement>('.qtabs button').forEach((b) => {
     b.classList.toggle('on', b.dataset.q === tab);

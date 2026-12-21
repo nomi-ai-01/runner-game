@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { C } from './config';
 
 /** Police officer: stands in the menu, chases during the stumble window. Visual only. */
@@ -10,6 +11,39 @@ export class Police {
   private t = 0;
   private ring: THREE.Mesh;
   private z = 7;
+  private runStep?: (dt: number) => void;
+
+  /** Hero wali Mixamo Run animation police ke skeleton par lagao (world-space rotation copy). */
+  private async loadRun(model: THREE.Object3D) {
+    const src = await new FBXLoader().loadAsync('models/shared/Run.fbx');
+    const clean = (n: string) => n.replace(/^mixamorig\d*:?/, '');
+    src.updateMatrixWorld(true);
+    model.updateMatrixWorld(true);
+    const from = new Map<string, THREE.Object3D>();
+    src.traverse((o) => { if (!from.has(clean(o.name))) from.set(clean(o.name), o); });
+    const map: { t: THREE.Object3D; s: THREE.Object3D; offset: THREE.Quaternion }[] = [];
+    model.traverse((t) => {
+      const s = (t as THREE.Bone).isBone ? from.get(clean(t.name)) : undefined;
+      if (s) map.push({ t, s, offset: s.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(t.getWorldQuaternion(new THREE.Quaternion())) });
+    });
+    const mixer = new THREE.AnimationMixer(src);
+    mixer.clipAction(src.animations[0]).play();
+    const q = new THREE.Quaternion(), pq = new THREE.Quaternion(), mq = new THREE.Quaternion();
+    this.runStep = (dt) => {
+      mixer.update(dt);
+      src.updateMatrixWorld(true);
+      model.updateWorldMatrix(true, false);
+      model.getWorldQuaternion(mq);
+      const home = this.homeQ;
+      // traverse order: parent pehle, is liye parent ki rotation hamesha taza hoti hai
+      for (const { t, s, offset } of map) {
+        s.getWorldQuaternion(q).multiply(offset).premultiply(home.clone().invert()).premultiply(mq);
+        t.parent!.updateWorldMatrix(true, false);
+        t.quaternion.copy(t.parent!.getWorldQuaternion(pq).invert().multiply(q));
+      }
+    };
+  }
+  private homeQ = new THREE.Quaternion();
 
   constructor(scene: THREE.Object3D) {
     this.root.visible = false;
@@ -30,13 +64,16 @@ export class Police {
         if ((o as THREE.SkinnedMesh).isSkinnedMesh) o.frustumCulled = false;
       });
       this.root.add(model);
+      this.homeQ.copy(model.getWorldQuaternion(new THREE.Quaternion()));
       this.ready = true;
+      await this.loadRun(model);
     } catch (e) {
       console.warn('[Police] not loaded', e);
     }
   }
 
   private pose(dt: number, run: boolean) {
+    if (run && this.runStep) { this.runStep(dt); return; }
     this.t += dt * (run ? 11 : 2);
     const set = (n: string, x = 0, y = 0, z = 0) => this.bones.get(n)?.rotation.set(x, y, z);
     for (const [side, s] of [['Left', 1], ['Right', -1]] as const) {
@@ -72,7 +109,7 @@ export class Police {
     this.z += (want - this.z) * (1 - Math.exp(-dt * 4));
     this.root.visible = this.ready && this.z < 5.2;
     if (!this.root.visible) return;
-    this.root.position.set(x - 0.9, C.FLOOR_Y, this.z);
+    this.root.position.set(x - 0.7, C.FLOOR_Y, this.z);
     this.root.rotation.y = Math.PI;
     this.pose(dt, true);
   }

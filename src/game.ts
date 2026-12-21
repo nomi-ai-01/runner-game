@@ -484,7 +484,10 @@ export class Game {
     document.addEventListener('click', (e) => {
       if ((e.target as HTMLElement).closest('button')) audio.click();
     });
-    $('playBtn').onclick = () => {
+    let px = 0, py = 0;
+    $('playBtn').addEventListener('pointerdown', (e) => { px = e.clientX; py = e.clientY; });
+    $('playBtn').onclick = (e) => {
+      if (e.detail && Math.hypot(e.clientX - px, e.clientY - py) > 12) return; // slide karne par game start na ho
       if (this.picking || !this.ready) return; // character / trains still loading
       audio.unlock();
       if (!this.isOwned(this.player.charId)) { this.buyChar(); return; }
@@ -1737,8 +1740,10 @@ export class Game {
     const w = Math.max(200, r.x - l.x);
     const pillTop = Math.max(feet + 10, rim - 34);
     const height = Math.max(bottom, pillTop + 96) - top;
-    this.playDecal.hide();
-    b.dataset.label = b.textContent || 'PLAY';
+    // PLAY chakra ke upar flat chipka hua, joote ke neeche/aage
+    const s = this.chakra.scale.x;
+    this.playDecal.setText(b.textContent || 'PLAY', b.classList.contains('wait'));
+    this.playDecal.place(p.x, topY + 0.015, p.z + 0.78 * s, 1.9 * s, dt);
     b.classList.add('onChakra');
     b.style.setProperty('--tapW', `${Math.round(w)}px`);
     b.style.setProperty('--tapH', `${Math.round(height)}px`);

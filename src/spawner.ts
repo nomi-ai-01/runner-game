@@ -1331,7 +1331,8 @@ export class Spawner {
         const rampWorldY = (o.y1 * near) / o.len; // 0 at the low end, exact roof height at the train end
         const rampRootY = rampWorldY - C.FLOOR_Y;
         // Step onto the ramp when below or close to its surface; ignore it when jumping well above.
-        if (feetY <= rampRootY + 0.8) best = Math.max(best, rampRootY);
+        // ramp ke upar jump karte waqt bhi sahara rahe, warna aage train se takra kar mar jata tha
+        best = Math.max(best, rampRootY);
       } else {
         // A roof is reachable from another roof, but never by jumping directly
         // from track level. The ramp is the only ground-to-roof transition.
