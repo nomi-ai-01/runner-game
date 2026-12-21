@@ -347,6 +347,7 @@ export interface Assets {
   buildings: BuildingTpl[];
   trees: Prepped[];
   props: PropTpl[];
+  jets?: THREE.Object3D[]; // v163: jetpacks worn in turn (userData: nozzles, front)
   powerups: Record<string, THREE.Object3D>; // magnet, jetpack, hoverboard, double, sneakers, barrier
   street?: Prepped; // New City restaurant street block
   cityLoad?: Promise<void>; // v98: set once the New City files have been asked for
@@ -471,6 +472,12 @@ async function addPowerups(gl: GLTFLoader, a: Assets) {
       }
     }),
   );
+  const jets = await Promise.all(['jet_scifi', 'jet_z3'].map((n) => gl.loadAsync(`models/powerups/${n}.glb`).then((g) => {
+    g.scene.userData = { ...g.scene.getObjectByName('root')?.userData };
+    lite(g.scene);
+    return g.scene as THREE.Object3D;
+  }).catch((e) => { console.warn('[Assets] jetpack missing:', n, e); return undefined; })));
+  a.jets = jets.filter((j): j is THREE.Group => !!j);
   try {
     const st = await gl.loadAsync('models/stage.glb');
     lite(st.scene);

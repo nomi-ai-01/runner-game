@@ -19,24 +19,24 @@ export function recordRun(id: number, s: number, c: number) {
 export function initPremium() {
   const css = document.createElement('style');
   css.textContent = `
-html body .topbar.topbar.topbar .chip.chip,html body #menu button:not(#playBtn):not(#heroL):not(#heroR){background:linear-gradient(160deg,#ff5fb8,#8a0f5c 45%,#16040f)!important;border:2px solid #ffd76a!important;color:#fff!important;box-shadow:inset 0 3px 0 #ffffff70,inset 0 -5px 10px #0008,0 4px 0 #8a5a06,0 8px 14px #0007!important}
-#tkLogo{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 72px);width:60px;height:60px;border-radius:18px;border:3px solid #ffd76a;box-shadow:0 5px 0 #8a5a06,0 0 18px #ff4fb0;z-index:5;pointer-events:none}
-html body .card.card.card{background:linear-gradient(160deg,#8a1462,#1a0614 70%)!important;border-color:#ffd76a!important}
-html body #menu#menu#menu .chip.chip.chip,html body #dailyGrid>*{background:linear-gradient(#8a1462,#22081a)!important;border-color:#ffd76a!important}
-html body #daily button{background:linear-gradient(#ff7fc8,#b3146f 55%,#6d0a44)!important;border-color:#ffd76a!important;box-shadow:inset 0 3px 0 #fff6,0 5px 0 #8a5a06!important}
-#tkDog{height:260px;border-radius:22px;border:3px solid #ffd76a;background:radial-gradient(circle at 50% 40%,#ff7ac488,#1a0614 75%);margin-bottom:16px}
+html body .topbar.topbar.topbar .chip.chip,html body #menu button:not(#playBtn):not(#heroL):not(#heroR){background:linear-gradient(160deg,#5b8af2,#17367a 45%,#050a14)!important;border:2px solid #ffd76a!important;color:#fff!important;box-shadow:inset 0 3px 0 #ffffff70,inset 0 -5px 10px #0008,0 4px 0 #8a5a06,0 8px 14px #0007!important}
+#tkLogo{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 72px);width:60px;height:60px;border-radius:18px;border:3px solid #ffd76a;box-shadow:0 5px 0 #8a5a06,0 0 18px #4d80f1;z-index:5;pointer-events:none}
+html body .card.card.card{background:linear-gradient(160deg,#1b397b,#070c17 70%)!important;border-color:#ffd76a!important}
+html body #menu#menu#menu .chip.chip.chip,html body #dailyGrid>*{background:linear-gradient(#1b397b,#09101e)!important;border-color:#ffd76a!important}
+html body #daily button{background:linear-gradient(#779ef4,#1e469f 55%,#112960)!important;border-color:#ffd76a!important;box-shadow:inset 0 3px 0 #fff6,0 5px 0 #8a5a06!important}
+#tkDog{height:260px;border-radius:22px;border:3px solid #ffd76a;background:radial-gradient(circle at 50% 40%,#739bf488,#070c17 75%);margin-bottom:16px}
 #overDog{height:120px;width:100%}
 .shop-item.tkHouse{grid-column:1/-1}
-#tkPage{position:fixed;inset:0;z-index:70;overflow:auto;padding:20px 16px 40px;background:radial-gradient(circle at 50% 0,#8a1462,#1a0614 65%,#050205);color:#fff;font-family:TrackooUI,system-ui}
+#tkPage{position:fixed;inset:0;z-index:70;overflow:auto;padding:20px 16px 40px;background:radial-gradient(circle at 50% 0,#1b397b,#070c17 65%,#020305);color:#fff;font-family:TrackooUI,system-ui}
 #tkPage h2{color:#ffd76a;text-align:center;text-shadow:0 3px 0 #7a4d00;margin:14px 0 10px}
-#tkPage .row{display:flex;justify-content:space-between;gap:8px;margin:8px 0;padding:12px 14px;border-radius:16px;border:2px solid #ffd76a;background:linear-gradient(#ffffff26,#ff4fb022 50%,#0006);box-shadow:0 4px 0 #0009}
+#tkPage .row{display:flex;justify-content:space-between;gap:8px;margin:8px 0;padding:12px 14px;border-radius:16px;border:2px solid #ffd76a;background:linear-gradient(#ffffff26,#4d80f122 50%,#0006);box-shadow:0 4px 0 #0009}
 #tkPage .lock{opacity:.5;border-color:#777}
-#tkPage button{display:block;margin:0 auto;padding:10px 28px;border-radius:16px;border:2px solid #ffd76a;background:linear-gradient(#ff6fc0,#8a0f5c);color:#fff;font-weight:900}`;
+#tkPage button{display:block;margin:0 auto;padding:10px 28px;border-radius:16px;border:2px solid #ffd76a;background:linear-gradient(#6994f3,#17367a);color:#fff;font-weight:900}`;
   document.head.append(css);
   const bar = document.getElementById('xbar');
   if (!bar) { css.remove(); setTimeout(initPremium, 500); return; } // side buttons not built yet
   const btn = document.createElement('button');
-  btn.textContent = '🏆'; btn.style.cssText = 'font-size:24px;background:linear-gradient(160deg,#ff5fb8,#8a0f5c 45%,#16040f)'; btn.setAttribute('aria-label', 'Leaderboard and achievements');
+  btn.textContent = '🏆'; btn.style.cssText = 'font-size:24px;background:linear-gradient(160deg,#5b8af2,#17367a 45%,#050a14)'; btn.setAttribute('aria-label', 'Leaderboard and achievements');
   bar.append(btn);
   btn.onclick = () => {
     const d = load(), runs = Object.values(d.runs), best = d.top[0]?.s ?? 0, coins = runs.reduce((a, b) => a + b, 0);

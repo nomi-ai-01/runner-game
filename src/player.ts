@@ -115,7 +115,7 @@ const SETS: CharacterSet[] = [
 export const CHARACTERS = SETS.filter((s) => !s.hidden).map((s) => ({ id: s.id, name: s.name }));
 const AIR_TIME = (2 * C.JUMP_V) / C.GRAVITY;
 /** World height of the bottom of the hoverboard (m): just above the rail heads (0.40), clear of the sleepers (0.18). The old board sat at 0.02, inside the track. */
-const BOARD_BOTTOM = 0.65; // v33: it floats 0.3 m above the rails (was 0.42, which looked as if it stood on the track)
+const BOARD_BOTTOM = 0.9; // v33: it floats 0.3 m above the rails (was 0.42, which looked as if it stood on the track)
 /** The bike rides on the track: its wheels touch the sleepers (top 0.18), no hovering and no sinking (it used to sit at 0.02, inside them). */
 const BIKE_BOTTOM = 0.19;
 
@@ -296,13 +296,15 @@ export class Player {
     const ownBoard = type === 'hoverboard' ? this.boardModel : undefined; // the bought / chosen board, else the pick-up model
     const ownBike = type === 'bike' ? this.bikeModel : undefined;
     this.bikeSeated = !!ownBike && !!this.bikeDef;
-    const src = ownBoard ?? ownBike ?? this.assets.powerups?.[type];
+    const jets = this.assets.jets;
+    const jet = type === 'jetpack' && jets?.length ? jets[this.jetPick++ % jets.length] : undefined;
+    const src = ownBoard ?? ownBike ?? jet ?? this.assets.powerups?.[type];
     if (!src) return;
     const m = src.clone(true);
     const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
     const dim = type === 'hoverboard' || type === 'bike' ? size.z : size.y; // the boards are long along Z, like the bike
     this.skateRide = type === 'hoverboard' && !!ownBoard && this.skateWanted;
-    const target = type === 'hoverboard' ? (this.skateRide ? 0.95 : 1.3) : type === 'bike' ? (ownBike ? BIKE_LENGTH : 2.1) : 1.05; // metres
+    const target = type === 'hoverboard' ? (this.skateRide ? 0.95 : 1.3) : type === 'bike' ? (ownBike ? BIKE_LENGTH : 2.1) : jet ? 0.85 : 1.05; // metres
     const factor = target / Math.max(dim, 1e-3);
     m.scale.multiplyScalar(factor);
     this.bikeK = factor; // the baked bike is 2.1 m long: anchors are multiplied by this
@@ -313,12 +315,14 @@ export class Player {
     if (type === 'jetpack') {
       g.position.set(0, 1.0, -0.32); // the model faces +z, so its back is -z
       g.rotation.y = Math.PI / 2; // tanks side by side across the back, harness towards the body
+      if (jet) { g.rotation.y = 0; g.position.set(0, 0.7, -0.13 - ((jet.userData.front as number) * factor + m.position.z)); } // wearer side against the back
       this.visual.add(g);
       this.jetBaseQ.copy(g.quaternion);
       if (this.jetMount) this.jetOff.copy(g.position).sub(this.jetMount.bindPos); // offset from the back bone, kept in every pose
     } else {
       if (type === 'bike' && !ownBike) g.rotation.y = Math.PI; // the old pick-up bicycle faces +z; the baked motorbikes already face -z, like the runner
-      const bottom = type === 'hoverboard' ? BOARD_BOTTOM : BIKE_BOTTOM;
+      const thick = ownBoard ? this.boardDeck * factor : 0; // a thick board (jet engine under the deck) hangs lower, so the rider is not too high
+      const bottom = type === 'hoverboard' ? BOARD_BOTTOM - Math.max(0, thick - 0.2) : BIKE_BOTTOM;
       g.position.y = bottom;
       // the runner's soles were calibrated to C.FLOOR_Y: lift him to the top of what he stands on (the board's deck; the bike keeps its old seat height)
       if (type === 'hoverboard') {
@@ -329,13 +333,15 @@ export class Player {
       this.root.add(g);
     }
     this.flames = [];
-    if (type === 'jetpack') {
+    const nozzles = (src.userData?.nozzles as number[][] | undefined)?.map((n) => new THREE.Vector3(n[0], n[1], n[2]).multiplyScalar(factor).add(m.position));
+    if (type === 'jetpack' || nozzles) {
       // v32: fire from both tanks: soft orange cone + bright core, additive, flickering (see flickerFlames)
       const bb = new THREE.Box3().setFromObject(m);
       const sx = bb.max.x - bb.min.x;
       const sz = bb.max.z - bb.min.z;
       const alongX = sx >= sz;
-      for (const s of [-1, 1]) {
+      for (const [i, s] of [-1, 1].entries()) {
+        if (nozzles && i >= nozzles.length) break;
         const f = new THREE.Group();
         const outer = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.62, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
         const core = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.4, 10, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff2a0, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
@@ -344,6 +350,8 @@ export class Player {
         f.add(outer, core);
         const off = s * 0.25 * (alongX ? sx : sz);
         f.position.set(alongX ? off : 0, 0.04, alongX ? 0 : off);
+        if (nozzles) f.position.copy(nozzles[i]);
+        if (type === 'hoverboard') f.rotation.x = -Math.PI / 2; // the jet engine blows backwards
         g.add(f);
         this.flames.push(f);
       }
@@ -352,8 +360,8 @@ export class Player {
     if (this.skateRide) this.addSkateTrail(g);
   }
   private flames: THREE.Group[] = [];
+  private jetPick = 0;
   private flickerFlames() {
-    if (this.rideKind !== 'jetpack') return;
     for (let i = 0; i < this.flames.length; i++) {
       const k = 0.85 + Math.sin(this.t * 55 + i * 2.1) * 0.18 + Math.random() * 0.22;
       this.flames[i].scale.set(0.9 + Math.random() * 0.2, k * (this.hover > 0 ? 1.25 : 0.8), 0.9 + Math.random() * 0.2);

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { C } from './config';
 import type { Assets, Kit, Prepped } from './assets';
 import { PASS_STYLES, LOCOS, CARS, WALK_FAMILIES } from './assets';
-import { makeCoinGeometry } from './coinFbx';
+import { makeCoinGeometry, makeCoinMaterial } from './coinPremium';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 
@@ -223,7 +223,7 @@ export class Spawner {
     const star = makeStarCoin(a.coin);
     this.stars = new CoinPool(scene, star.geo, star.mat, 2048, 'TrackooCoinInstances', 1);
     // the old $ coin (supplied coin-icon.fbx, ~620 triangles, vertex-coloured) is now the special coin
-    this.dollars = new CoinPool(scene, makeCoinGeometry(), new THREE.MeshBasicMaterial({ color: 0xffc83a, vertexColors: true, side: THREE.DoubleSide, fog: false }), 1024, 'TrackooDollarInstances', 2);
+    this.dollars = new CoinPool(scene, makeCoinGeometry(), makeCoinMaterial(), 1024, 'TrackooDollarInstances', 2);
     this.goldMat = new THREE.SpriteMaterial({ map: a.gold, transparent: true, depthWrite: false, fog: false });
   }
 
@@ -312,7 +312,6 @@ export class Spawner {
       for (let i = pool.items.length - 1; i >= 0; i--) {
         const c = pool.items[i];
         c.z += dz;
-        if (pool === this.dollars) c.x += 0.3 * (Math.sin(c.z * 0.35) - Math.sin((c.z - dz) * 0.35));
         if (this.magnetOn && c.z > -26 && c.z < 0.3 && (pool !== this.dollars || Math.abs(c.x - this.mx) < 1.3)) { // v84: sky coins are only pulled from the lane you are in
           // magnet: coins fly to the runner
           const k = Math.min(1, dt * 10);
@@ -374,8 +373,13 @@ export class Spawner {
   /** v62: one jetpack coin pattern = THREE close lines side by side (same length as before: SKY_COUNT x SKY_GAP m), coins 1 m apart, lines 1.5 m apart */
   addSkyPattern(y: number, z0 = -C.SPAWN_DIST * 0.55) {
     const n = Math.round((SKY_COUNT * SKY_GAP) / 1.0);
-    for (let k = 0; k < n; k++) for (const x of C.LANES) this.dollars.add(x, y, z0 - k * 1.0); // v84: one coin line exactly in each lane
+    // v160: separate little rows of 4 coins scattered over the lanes, with a clear gap (never one long snake)
+    for (let k = 0; k + 4 <= n; k += 11) {
+      this.skyLane = (this.skyLane + 1 + Math.floor(Math.random() * 2)) % 3;
+      for (let i = 0; i < 4; i++) this.dollars.add(C.LANES[this.skyLane], y, z0 - (k + i) * 1.0);
+    }
   }
+  private skyLane = 1;
 
   private makePowerObj(type: PowerType): THREE.Group | null {
     if (type === 'token') {

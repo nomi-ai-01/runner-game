@@ -1724,40 +1724,27 @@ export class Game {
     // v147: while it is written on the chakra the button lives directly in the full-screen #menu overlay, so its position is plain viewport coordinates
     const menuEl = $('menu');
     if (b.parentElement !== menuEl) { this.playHome = { parent: b.parentElement as HTMLElement, next: b.nextSibling }; menuEl.appendChild(b); }
-    // v149: the visible PLAY is the 3D decal flat on the top face (radius 1.32 local), centred in front of the hero's feet; the HTML button is only the invisible tap area on top of it
-    const sc = this.chakra.scale.x;
-    const R = 1.32 * sc;
+    // v160: the whole chakra is the tap area; the PLAY pill (CSS ::after) sits on its front edge, always below the shoes
+    const R = 1.32 * this.chakra.scale.x;
     const p = this.chakra.position;
-    const topY = p.y + 0.4 * sc + 0.006;
-    const zc = p.z + R * 0.58;
-    this.playDecal.setText(b.textContent || 'PLAY', b.classList.contains('wait'));
-    const a = this.chakra.rotation.y, off = zc - p.z; // turns with the chakra
-    this.playDecal.place(p.x + Math.sin(a) * off, topY, p.z + Math.cos(a) * off, R * 1.45, dt, a);
+    const topY = p.y + 0.4 * this.chakra.scale.x;
     this.camera.updateMatrixWorld();
-    const c = new THREE.Vector3(p.x, topY, zc).project(this.camera);
-    const l = new THREE.Vector3(p.x - R * 0.62, topY, zc).project(this.camera);
-    const rr = new THREE.Vector3(p.x + R * 0.62, topY, zc).project(this.camera);
     const W = window.innerWidth, H = window.innerHeight;
-    const cx = (c.x * 0.5 + 0.5) * W, cy = (-c.y * 0.5 + 0.5) * H;
-    const wpx = Math.max(120, Math.abs(rr.x - l.x) * 0.5 * W);
+    const scr = (x: number, y: number, z: number) => { const v = new THREE.Vector3(x, y, z).project(this.camera); return { x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H }; };
+    const l = scr(p.x - R * 1.1, topY, p.z), r = scr(p.x + R * 1.1, topY, p.z);
+    const top = scr(p.x, topY, p.z - R * 0.7).y, bottom = scr(p.x, p.y, p.z + R * 1.14).y;
+    const feet = scr(p.x, topY, p.z + 0.35).y, rim = scr(p.x, topY, p.z + R).y;
+    const w = Math.max(200, r.x - l.x);
+    const pillTop = Math.max(feet + 10, rim - 34);
+    const height = Math.max(bottom, pillTop + 96) - top;
+    this.playDecal.hide();
+    b.dataset.label = b.textContent || 'PLAY';
     b.classList.add('onChakra');
-    b.style.position = 'fixed';
-    b.style.width = `${wpx}px`; // explicit width: the containing block can be a narrow panel, and 'auto' would shrink the box and push the text sideways
-    b.style.maxWidth = 'none';
-    b.style.setProperty('--playFs', `${Math.round(wpx * 0.25)}px`); // v147: big, fills the chakra face
-    b.style.margin = '0';
-    b.style.right = 'auto';
-    b.style.bottom = 'auto';
-    b.style.zIndex = '5';
-    b.style.transition = 'none';
-    // v147: place the flat (un-tilted) box first and correct for any transformed ancestor, then tilt it about its own centre
-    // (translate(-50%) before perspective() used to push the text sideways)
-    b.style.transform = 'none';
-    b.style.left = `${cx - b.offsetWidth / 2}px`; b.style.top = `${cy - b.offsetHeight / 2}px`;
-    const rect = b.getBoundingClientRect();
-    const dx = cx - (rect.left + rect.width / 2), dy = cy - (rect.top + rect.height / 2);
-    if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) { b.style.left = `${cx - b.offsetWidth / 2 + dx}px`; b.style.top = `${cy - b.offsetHeight / 2 + dy}px`; }
-    b.style.transform = 'perspective(520px) rotateX(52deg)';
+    b.style.setProperty('--tapW', `${Math.round(w)}px`);
+    b.style.setProperty('--tapH', `${Math.round(height)}px`);
+    b.style.setProperty('--pillTop', `${Math.round(pillTop - top)}px`);
+    b.style.left = `${Math.round((l.x + r.x - w) / 2)}px`;
+    b.style.top = `${Math.round(top)}px`;
   }
 
   // ------------------------------------------------------------ power-ups
@@ -2045,8 +2032,8 @@ export class Game {
       const up = this.camHigh ? 0 : THREE.MathUtils.clamp((cy - 4.3) / 6, 0, 1);
       const onRoof = this.player.floorY > 1 && this.player.hover <= 0 ? 1 : 0; // v34: on a train roof the camera goes higher and looks further ahead, so the view is never blocked
       const onBoard = this.power?.type === 'hoverboard' ? 1 : 0; // v40: higher camera on the board, so the track ahead stays visible
-      pos.set(px, 3.1 + lift + 0.5 * onRoof + 2.3 * onBoard, 5.4 + 0.6 * onRoof + 1.6 * onBoard); // v136: higher and a bit further back on the hoverboard: the track ahead is easy to see
-      look.set(px * 0.7, 1.3 + cy - 0.5 * onBoard, -12 + 7 * up - 8 * onRoof);
+      pos.set(px, 3.1 + lift + 0.5 * onRoof + 2.6 * onBoard, 5.4 + 0.6 * onRoof + 1.8 * onBoard); // v136: higher and a bit further back on the hoverboard: the track ahead is easy to see
+      look.set(px * 0.7, 1.3 + cy - 0.3 * onBoard, -12 + 7 * up - 8 * onRoof);
     }
     const k = 1 - Math.exp(-dt * (this.state === 'menu' ? 4 : 10));
     this.camPos.lerp(pos, k);
