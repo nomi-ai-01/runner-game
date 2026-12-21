@@ -1077,7 +1077,17 @@ body #menu.page-heroes #heroCard #heroTitle{font-size:clamp(13px,4.2vw,17px) !im
 <style>/* v138: GAME OVER is real themed text (same gold 3D lettering as LUCKY SPIN), not a picture with its own box background */
 .o-title{background:none!important;border:0!important;box-shadow:none!important;margin:0 0 6px;text-align:center}
 .o-title .o-gold{display:inline-block;font:1000 clamp(30px,9vw,44px)/1 system-ui;letter-spacing:3px;color:#ffd83d;text-shadow:0 2px 0 #9a5c00,0 5px 0 #643900,0 9px 18px #000b}</style>
-</head>
+<style>
+html body #menu#menu#menu [data-menu-panel="shop"] .shop-item .preview[data-dog]{height:108px !important;max-height:none !important}
+html body #menu#menu#menu [data-menu-panel="shop"] .shop-item .preview[data-dog] img{transform:none !important;width:100%;height:100%;max-width:100%;max-height:100% !important;object-fit:contain}
+#heroThumbs button{display:flex;flex-direction:column;align-items:center;height:100%;min-height:0}
+#heroThumbs button>img.face{flex:1;min-height:0;height:0;object-fit:cover}
+#heroThumbs button>*:last-child{flex:none;line-height:1.2}
+#xbal{display:flex;justify-content:space-around;margin-bottom:10px;padding:10px;border-radius:14px;border:2px solid #ffd45a;background:linear-gradient(#24346f,#0b1440);box-shadow:0 4px 0 #0006;color:#fff;font-weight:900}
+html body #loading#loading .loadtrack{height:24px!important;width:min(80vw,340px)!important;padding:3px!important;border-radius:20px!important;border:2px solid #ffd76a!important;background:linear-gradient(#090309,#35102a)!important;box-shadow:inset 0 4px 8px #000c,0 5px 0 #8a5a06,0 0 22px #ff4fb088!important;overflow:hidden}
+html body #loading#loading #loadbar{border-radius:16px!important;background:linear-gradient(#fff9,#fff0 45%),repeating-linear-gradient(115deg,#ff3fa4 0 14px,#ff7ac4 14px 28px)!important;box-shadow:0 0 16px #ff4fb0!important}
+html body #daily{z-index:20}
+</style></head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe3ff"/><stop offset="1" stop-color="#1f6bff"/></linearGradient>
@@ -1151,7 +1161,7 @@ body #menu.page-heroes #heroCard #heroTitle{font-size:clamp(13px,4.2vw,17px) !im
         <section class="menu-panel hidden" data-menu-panel="exchange">
 <div class="s-wallet"><i class="cn"></i><b id="setCoinsX">0</b></div>
 <div class="s-title"><i>&#128177;</i><b>EXCHANGE</b><em>Coins, gold &amp; diamonds</em></div>
-                    <div class="xchg"><strong>EXCHANGE</strong>
+                    <div class="xchg"><strong>EXCHANGE</strong><div id="xbal"></div>
             <div class="xr"><span><i class="cn"></i><b data-x="cpg"></b> &rarr; <img class="gi" src="tex/goldbar.webp" alt="gold">1</span><button id="xg1">BUY GOLD</button><button id="xg10">x10</button></div>
             <div class="xr"><span><img class="gi" src="tex/goldbar.webp" alt="gold">1 &rarr; <i class="cn"></i><b data-x="gsell"></b></span><button id="xc1">GET COINS</button><button id="xc10">x10</button></div>
             <div class="xr"><span><img class="gi" src="tex/goldbar.webp" alt="gold"><b data-x="gpd"></b> &rarr; <svg class="diaico gi" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="dgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c8ff"/><stop offset=".55" stop-color="#a45cff"/><stop offset="1" stop-color="#5a1fb8"/></linearGradient></defs><path d="M9 4h14l6 8-13 16L3 12z" fill="url(#dgB)" stroke="#2f0d73" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 12h26M12 4l-3 8 7 16 7-16-3-8M9 12l7 16" fill="none" stroke="#f3e2ff" stroke-width="1" stroke-opacity=".7"/></svg>1</span><button id="xd1">GET DIAMOND</button><button id="xd10">x10</button></div>
@@ -1278,7 +1288,7 @@ body #menu.page-heroes #heroCard #heroTitle{font-size:clamp(13px,4.2vw,17px) !im
       })();
     </script>
     <script type="module" src="./src/main.ts"></script>
-  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v153</div>
+  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v158</div>
   <div id="creditsBox" hidden role="dialog" aria-label="Credits">
 <div class="cr-in"><h2>Credits</h2>
 <p>3D models from Sketchfab, CC BY 4.0 unless marked. Some were made smaller for this game.</p>

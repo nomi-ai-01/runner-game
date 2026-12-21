@@ -1,5 +1,29 @@
 # Changes
 
+## v158
+
+- Google login and cloud save (src/cloud.ts, firebase SDK loaded only on the leaderboard page). Needs the saves rule. Not tested against the real Firebase.
+
+## v157
+
+- Online top 20 (Firebase REST, src/online.ts). Not tested against the real Firebase.
+
+## v156
+
+- Dog House page, dog on game over, new loading bar, menu logo icon removed, pink chips and rewards.
+
+## v155 (checked in desktop headless browser only)
+
+- Pink/black/gold glossy buttons, logo icon on menu, local leaderboard and achievements (src/premium.ts).
+
+## v154 (not tested on phone)
+
+- Hero thumbnail prices not clipped; dog shop pictures larger and uncut.
+- PLAY turns with the chakra. Exchange shows coins, gold, diamonds.
+- Sound stops when the page loses focus (tab switcher).
+- Run start: police and dog together, whistle and bark. Dog head stays straight.
+- Faster oncoming trains, more standing trains, fewer ramps, horn only in your lane, flying coins weave.
+
 ## v153
 
 - The shield-shaped stopper is now a striped barrier (jump over it). `pu-barrier.glb` removed.
