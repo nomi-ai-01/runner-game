@@ -559,9 +559,13 @@ export class Spawner {
     } else {
       // blocking trains / containers: always leave one reachable free lane
       const isContainer = r >= 0.93;
-      const n = diff > 0.05 && Math.random() < 0.5 + 0.45 * diff ? 2 : 1; // v28: two blocked lanes more and more often
+      // v168: often a 'wall': two parked trains, one way through, and the open lane changes
+      const wall = dist > 100 && Math.random() < 0.55;
+      const n = wall || (diff > 0.05 && Math.random() < 0.5 + 0.45 * diff) ? 2 : 1;
       const cand = [0, 1, 2].filter((l) => Math.abs(l - this.safeLane) <= 1);
-      const free = cand[Math.floor(Math.random() * cand.length)];
+      const other = cand.filter((l) => l !== this.safeLane);
+      const pick = wall && other.length ? other : cand;
+      const free = pick[Math.floor(Math.random() * pick.length)];
       let blocked = [0, 1, 2].filter((l) => l !== free);
       if (n === 1) blocked = [blocked[Math.floor(Math.random() * 2)]];
       rowLen = 0;
@@ -573,14 +577,14 @@ export class Spawner {
         rowLen = Math.max(rowLen, len);
         const lx = C.LANES[l];
         // v112: New City skate track: ramp up, then a low rail deck to ride along
-        if (this.cityMode && Math.random() < 0.25) { this.addSkate(lx, z0); rowLen = Math.max(rowLen, 18); continue; }
+        if (!wall && this.cityMode && Math.random() < 0.25) { this.addSkate(lx, z0); rowLen = Math.max(rowLen, 18); continue; }
         if (isContainer) this.addContainer(lx, z0 - len / 2, len, false); // no ramp in front of containers
         else {
           // moving trains rush towards the player, only in lanes with nothing ahead
           // (a lot of trains just stand still, only some rush at the player)
           const vz = 18 + Math.random() * 5 + diff * 30; // v143: faster oncoming trains
           // // v136: trains come slowly at the start and get faster the further you run
-          const moving = dist > 50 && this.canRush(lx, vz, speed) && this.rushOk(l, dist) && Math.random() < (this.cityMode && !ramp ? 0.85 : Math.min(0.7, 0.38 + diff * 0.3)); // v133: New City: cars mostly drive, not stand
+          const moving = !wall && dist > 50 && this.canRush(lx, vz, speed) && this.rushOk(l, dist) && Math.random() < (this.cityMode && !ramp ? 0.85 : Math.min(0.7, 0.38 + diff * 0.3)); // v133: New City: cars mostly drive, not stand
           if (moving) {
             const mlen = this.cityMode ? 7.2 : this.lenFor(style, true);
             this.addTrain(lx, z0 - mlen / 2, mlen, style, vz);
@@ -1047,9 +1051,8 @@ export class Spawner {
     const placed: { w: THREE.Group; d: number }[] = [];
     for (let i = 0; i < n; i++) {
       const car = all[Math.floor(Math.random() * all.length)];
-      // Keep the source model's proportions; shrink uniformly only if its length
-      // exceeds the available slot. No independent width/height/length stretching.
-      const k = Math.min(1, Math.max(0.1, (ul - GAP) / Math.max(car.d, 0.01)));
+      // Uniform scale only: no width/height/length stretching.
+      const k = 1.25; // v168: full size next to the runner, same proportions
       const w = new THREE.Group();
       w.add(car.obj.clone(true));
       w.scale.setScalar(k);

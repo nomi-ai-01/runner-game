@@ -9,7 +9,7 @@ export function dogView(box: HTMLElement, id: string): () => void {
   let r: THREE.WebGLRenderer;
   try { r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { return () => {}; }
   const w = box.clientWidth || 300, h = box.clientHeight || 260;
-  r.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  r.setPixelRatio(Math.min(devicePixelRatio, 2.5));
   r.setSize(w, h);
   box.append(r.domElement);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, w / h, 0.1, 50), clock = new THREE.Clock();
@@ -38,6 +38,7 @@ export function dogView(box: HTMLElement, id: string): () => void {
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
     for (const x of bones) x.b.quaternion.copy(x.q);
     mixer?.update(dt);
+    if (!box.getClientRects().length) return; // hidden: do not draw
     for (const x of bones) { if (x.tail) x.b.rotateZ(Math.sin(t * 11) * 0.28); else x.b.rotateY(Math.sin(t * 1.6) * 0.3); }
     r.render(scene, cam);
   };

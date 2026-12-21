@@ -1,3 +1,5 @@
+import { dogView } from './dogView';
+import { initShowroom, DOG_POWER } from './showroom';
 import { initPremium, recordRun, addDogHouse, showOverDog } from './premium';
 import { makeChakraPlatform } from './chakraPlatform';
 import { PlayDecal } from './playDecal';
@@ -268,6 +270,10 @@ export class Game {
     this.bindInput();
     this.bindUi();
     setTimeout(initPremium, 0);
+    initShowroom({ boards: () => this.assets.boards, peek: async (id) => {
+      if (id === 'city') await loadCityAssets(this.assets).catch(() => {});
+      if (!document.body.classList.contains('peek')) return; // closed while loading
+      this.world.setMap(id); this.sets?.setCity(id === 'city'); }, unpeek: () => this.refreshMenu() });
     addDogHouse(() => this.save.dog, () => audio.bark()); // after the side buttons exist
     // the phone's tab switcher / recent apps does not always hide the page: stop all sound when it loses focus
     const quiet = () => { if (this.state === 'run' && !this.paused) this.setPaused(true); audio.suspend(); };
@@ -767,6 +773,7 @@ export class Game {
   private cityGaveUp = false;
 
   private applyMap() {
+    if (document.body.classList.contains('peek')) return; // live map preview is showing
     const wantCity = this.save.map === 'city' && this.save.ownedMaps.includes('city');
     // v135: the city is shown only when all its files are here (or after two failed downloads: then with what there is); never in the middle of a run
     const city = wantCity && (!!this.assets.cityReady || this.cityGaveUp);
@@ -950,11 +957,11 @@ export class Game {
         this.mapLoading = false;
         if (this.assets.cityReady) {
           this.cityTries = 0;
-          this.save.map = 'city'; writeSave(this.save); this.refreshMenu(); mapmsg('NEON NAGRI ready');
+          this.save.map = 'city'; writeSave(this.save); this.refreshMenu(); mapmsg('NEON HARBOR ready');
         } else if (++this.cityTries >= 2) {
           // second failed try: play the city with the files that did arrive (a missing file only means fewer cars / buildings)
           this.cityGaveUp = true;
-          this.save.map = 'city'; writeSave(this.save); this.refreshMenu(); mapmsg('NEON NAGRI ready (some files are missing: check your connection and reload)');
+          this.save.map = 'city'; writeSave(this.save); this.refreshMenu(); mapmsg('NEON HARBOR ready (some files are missing: check your connection and reload)');
         } else {
           this.refreshMenu(); mapmsg('Some city files did not load. Check your connection and tap USE again.');
         }
@@ -1045,6 +1052,7 @@ export class Game {
       const status = document.createElement('small');
       const btn = document.createElement('button');
       btn.addEventListener('click', () => this.dogAction(d.id));
+      card.addEventListener('click', () => this.showHouseDog(d.id)); // v168: tap any dog to see it in the house
       card.append(title, prev, status, btn);
       host.appendChild(card);
       this.dogEls.set(d.id, { status, btn });
@@ -1070,6 +1078,7 @@ export class Game {
     try {
       for (const d of DOG_SKINS) {
         const el = document.querySelector(`.preview[data-dog="${d.id}"]`);
+        if (el) (el as HTMLElement).parentElement!.title = DOG_POWER[d.id];
         if (!el || this.previews.has('dog-' + d.id)) continue;
         const url = await this.dog.previewUrl(d.id, (o) => this.previewOf(o));
         if (url) { el.innerHTML = `<img alt="" src="${url}">`; this.previews.add('dog-' + d.id); this.showHouseDog(); }
@@ -1078,13 +1087,21 @@ export class Game {
     } finally { this.dogPreviewsBusy = false; }
   }
 
-  private showHouseDog() {
-    const house = document.querySelector('.tkHouse');
-    const src = document.querySelector<HTMLImageElement>(`.preview[data-dog="${this.save.dog}"] img`)?.src;
-    if (!house || !src) return;
-    let img = house.querySelector('img');
-    if (!img) { img = document.createElement('img'); img.alt = ''; house.append(img); }
-    img.src = src;
+  private houseFree: (() => void) | null = null;
+  private houseId = '';
+  /** v168: live 3D dog in the Dog House; `id` = the card that was tapped */
+  private showHouseDog(id?: string) {
+    const house = document.querySelector<HTMLElement>('.tkHouse');
+    if (!house || !house.clientWidth) return;
+    const want = id ?? this.save.dog;
+    if (want === this.houseId && house.querySelector('canvas')) return;
+    this.houseFree?.();
+    house.querySelector('img')?.remove();
+    let box = house.querySelector<HTMLElement>('.house3d');
+    if (!box) { box = document.createElement('div'); box.className = 'house3d'; box.style.cssText = 'width:100%;height:170px'; house.append(box); }
+    this.houseId = want;
+    this.houseFree = dogView(box, want);
+    if (id) house.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
   private bikeAction(id: string) {
@@ -1652,7 +1669,7 @@ export class Game {
           this.vibrate([40, 40, 40]);
         }
       }
-      this.score = Math.floor((Math.floor(this.dist) + this.coinsRun * 10 + this.bonusScore) * multiplierFor(this.save.missionSet) * this.statMul(3, 0.04));
+      this.score = Math.floor((Math.floor(this.dist) + this.coinsRun * 10 + this.bonusScore) * multiplierFor(this.save.missionSet) * this.statMul(3, 0.04) * (this.save.dog === 'beagle' ? 1.1 : 1));
       this.invuln = Math.max(0, this.invuln - dt);
       const km = Math.floor(this.dist / 1000);
       if (km > this.kmShown) { this.kmShown = km; this.toast(`${km * 1000} METERS`, 1800, 'info'); audio.milestone(); }
@@ -1795,7 +1812,7 @@ export class Game {
   private giveShield() {
     audio.shield();
     this.trackMission('powers', 1);
-    this.shieldT = Game.POWER_TIME.shield;
+    this.shieldT = Game.POWER_TIME.shield * (this.save.dog === 'husky' ? 1.3 : 1);
     this.stumbleT = 0; // a shield picked up during a chase ends the chase (police and dog leave)
     // v137: keep the road shield pickup and its one-hit protection, but do not wrap the hero in the oversized bubble.
   }
@@ -1839,7 +1856,8 @@ export class Game {
     this.vibrate(45);
     this.trackMission('powers', 1);
     this.endPower(false);
-    const dur = Game.POWER_TIME[type] * (type === 'magnet' ? this.statMul(1) : type === 'jetpack' ? this.statMul(2) : type === 'double' ? this.statMul(0) : 1);
+    const dur = Game.POWER_TIME[type] * (type === 'magnet' ? this.statMul(1) : type === 'jetpack' ? this.statMul(2) : type === 'double' ? this.statMul(0) : 1)
+      * (type === 'magnet' && this.save.dog === 'dalmatian' ? 1.25 : type === 'double' && this.save.dog === 'terrier' ? 1.15 : 1);
     this.power = { type, t: dur, dur };
     if (type === 'jetpack') {
       audio.jet();

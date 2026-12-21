@@ -65,6 +65,24 @@ export class Walkers {
       holder.add(model);
       holder.scale.setScalar((C.VISUAL_H * 1.02) / Math.max(box.max.y - box.min.y, 1e-6));
       obj.add(holder);
+      // v168: a bench under the sitting officer
+      obj.updateMatrixWorld(true);
+      const hip = hips.getWorldPosition(new THREE.Vector3());
+      const seat = Math.max(0.3, hip.y - 0.17);
+      const wood = new THREE.MeshLambertMaterial({ color: 0x8a5a2b }), iron = new THREE.MeshLambertMaterial({ color: 0x222831 });
+      const bench = new THREE.Group();
+      const box3 = (w: number, h: number, d: number, m: THREE.Material, px: number, py: number, pz: number) => {
+        const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); me.position.set(px, py, pz); bench.add(me);
+      };
+      box3(1.7, 0.09, 0.55, wood, 0, seat - 0.045, 0);
+      box3(1.7, 0.16, 0.07, wood, 0, seat + 0.32, -0.3);
+      box3(1.7, 0.16, 0.07, wood, 0, seat + 0.55, -0.32);
+      for (const bx of [-0.75, 0.75]) {
+        box3(0.09, seat - 0.09, 0.5, iron, bx, (seat - 0.09) / 2, 0);
+        box3(0.08, 0.65, 0.08, iron, bx, seat + 0.3, -0.27);
+      }
+      bench.position.set(0, 0, 0); // the update keeps the hips at this spot
+      obj.add(bench);
       obj.position.set(side * (X + 0.2), C.FLOOR_Y, side > 0 ? -22 : -58);
       this.scene.add(obj);
       this.list.push({ obj, model, hips, mixer, yaw: (side * Math.PI) / 2, speed: 0, dir: 1 });
