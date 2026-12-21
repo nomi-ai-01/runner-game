@@ -1177,7 +1177,7 @@ html body #menu#menu#menu .tkHouse{background:linear-gradient(#7fd3ff 0 62%,#4ca
 html body #menu#menu#menu .shop-item[data-cat="dogs"]:not(.tkHouse) strong{font-size:17px}
 html body #menu#menu#menu .shop-item[data-cat="dogs"] .preview[data-dog]{background:radial-gradient(ellipse at 50% 90%,#ffffff66,transparent 60%)}
 </style>
-<style>/* v171: header below frame art, maps, dog house, unlock */
+<style>/* v172: header below frame art, maps, dog house, unlock */
 html body #menu#menu#menu #pageTitle#pageTitle{translate:0 50px}
 html body #menu#menu#menu #pageBack#pageBack{translate:0 10px}
 html body #menu#menu#menu .s-wallet{translate:0 68px}
@@ -1193,7 +1193,7 @@ html body #menu#menu#menu .mcard.city::before{content:"🌆 City map"}
 html body #menu#menu#menu .shop-item.tkHouse{height:76px!important;min-height:0!important;align-self:start;font-size:20px}
 html body #menu.page-heroes#menu #heroAct#heroAct{font-size:20px!important;height:50px!important;min-height:50px!important;text-shadow:0 2px 0 #06143c!important;filter:none!important;scale:.9}
 </style>
-<style>/* v171: glossy */
+<style>/* v172: glossy */
 #show3d{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#030a24ee}
 #show3d>div{width:min(90vw,380px);padding:16px;text-align:center;color:#fff;border:2px solid #ffd76a;border-radius:26px;background:linear-gradient(165deg,#2a58c8,#08123c);box-shadow:inset 0 2px 0 #fff6,0 0 30px #3aa0ff88;font-family:Poppins,system-ui}
 #show3d h3{margin:0;color:#ffd76a}#show3d .stage{height:46vh;background:radial-gradient(ellipse at 50% 75%,#5fd0ff77,transparent 65%)}
@@ -1202,6 +1202,21 @@ html body #menu#menu#menu #claimAll{max-width:300px;margin:6px auto 10px;display
 html body #menu#menu#menu #claimAll:disabled,html body #menu#menu#menu .mcard button:disabled{filter:grayscale(.7) brightness(.8)}
 body.peek #menu{display:none!important}
 #peekBack{position:fixed!important;left:10%;width:80%!important;bottom:calc(24px + env(safe-area-inset-bottom));z-index:99}
+</style>
+<style>/* v172 */
+html body #menu#menu#menu#menu [data-menu-panel="shop"] .shop-grid[data-show="boards"] .shop-item[data-cat]{display:none!important}
+html body #menu#menu#menu#menu [data-menu-panel="shop"] .shop-grid[data-show="power"] .shop-item:not([data-cat="power"]){display:none!important}
+html body #menu#menu#menu#menu [data-menu-panel="shop"] .shop-grid[data-show="box"] .shop-item:not([data-cat="box"]){display:none!important}
+html body #menu#menu#menu#menu [data-menu-panel="shop"] .shop-grid[data-show="dogs"] .shop-item:not([data-cat="dogs"]){display:none!important}
+html body #menu#menu#menu#menu [data-menu-panel="shop"] .shop-grid[data-show="power"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+/* crisp: no tilted cards, they blur the text on phones */
+html body #menu#menu#menu#menu [data-menu-panel="shop"] .shop-item,html body #menu#menu#menu#menu .qrow,html body #menu#menu#menu#menu .qrow *{transform:none!important;filter:none!important;backface-visibility:visible}
+html body #menu#menu#menu#menu [data-menu-panel="shop"] .shop-item small{display:none!important}
+html body #menu#menu#menu#menu [data-menu-panel="shop"] .shop-item button.using,html body #menu#menu#menu#menu .qrow button.claim:not(:disabled),html body #menu#menu#menu#menu #qChest.claim,html body #menu#menu#menu#menu #claimAll:not(:disabled),html body #menu#menu#menu#menu #dailyClaim:not(:disabled),#dailyClaim:not(:disabled),html body #menu#menu#menu#menu .setclaim button:not(:disabled){background:linear-gradient(#fff5 0 45%,#0000 46%),linear-gradient(#4dea6a,#0f9d38)!important;border:2px solid #c9ffd2!important;border-radius:14px!important;color:#fff!important;opacity:1!important;filter:none!important;box-shadow:0 4px 0 #07601f,0 0 14px #3dff7288!important;text-shadow:0 1px 0 #054a17!important}
+html body #menu#menu#menu#menu .qrow button:disabled,html body #menu#menu#menu#menu #qChest:disabled{background:linear-gradient(#fff5 0 45%,#0000 46%),linear-gradient(#4dea6a,#0f9d38)!important;border:2px solid #c9ffd2!important;border-radius:14px!important;color:#fff!important;opacity:1!important;filter:none!important;box-shadow:0 4px 0 #07601f,0 0 14px #3dff7288!important;text-shadow:0 1px 0 #054a17!important;border-radius:50%!important;width:40px!important;height:40px!important;min-width:40px!important;padding:0!important;font-size:22px!important;justify-self:end}
+html body #menu#menu#menu#menu [data-menu-panel="shop"] .shop-item.tkHouse{height:auto!important;min-height:230px!important}
+html body #menu#menu#menu#menu [data-menu-panel="shop"] .tkHouse .house3d{align-self:stretch}
+#tkPage{background:url(ui/kit/bg.webp) top center/100% 100% no-repeat,#06205e!important;padding-top:64px!important;box-sizing:border-box}
 </style>
 </head>
   <body>
@@ -1404,7 +1419,7 @@ body.peek #menu{display:none!important}
       })();
     </script>
     <script type="module" src="./src/main.ts"></script>
-  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v171</div>
+  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v172</div>
   <div id="creditsBox" hidden role="dialog" aria-label="Credits">
 <div class="cr-in"><h2>Credits</h2>
 <p>3D models from Sketchfab, CC BY 4.0 unless marked. Some were made smaller for this game.</p>
