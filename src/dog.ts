@@ -179,7 +179,7 @@ export class Dog {
     }
     this.z += (want - this.z) * (1 - Math.exp(-dt * 5));
     this.x += (p.x - this.x) * (1 - Math.exp(-dt * 9));
-    this.y += ((onGround ? p.y : 0) - this.y) * (1 - Math.exp(-dt * 25)); // follows the runner's jumps
+    this.y = 0; // v173: the dog stays on the road, it does not jump with the runner
     if (want === FAR && this.z > HIDE_Z) {
       this.root.visible = false;
       return;
