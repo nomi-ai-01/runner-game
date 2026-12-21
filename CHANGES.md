@@ -1,5 +1,37 @@
 # Changes
 
+## v153
+
+- The shield-shaped stopper is now a striped barrier (jump over it). `pu-barrier.glb` removed.
+- Coins that pass the runner are removed; coin pick-up is swept (no misses on slow phones).
+- Gap between roof trains can be up to 45 m (jump needed at high speed too).
+- Police runs behind the hero for the first 5 s and after a stumble.
+- New app icon.
+
+## v152
+
+- New hero logo on the loading screen, full screen on black (`public/logo-big.webp`, `index.html`).
+
+## v151
+
+- Dog skins: Beagle (40 gold) and Husky (70 gold).
+- The dog moves its neck / head with the Bark clip while barking in a chase; legs keep the Run clip.
+- Short vibration on coin and power-up pickup (off when Sound is off).
+
+## v150
+
+- **Dog skins:** Shop has a new DOGS tab. Terrier (free, the old dog) and Dalmatian (50 gold). The chosen dog chases the runner after a stumble. Saved as `ownedDogs` / `dog` in the save (old saves keep working: they start with the Terrier). Code: `src/dogSkins.ts`, `src/dog.ts` (every skin that was loaded stays in memory, switching is instant; if a skin file fails to load the dog that is already there stays).
+- Dalmatian: "Dalmatian" by vinish.dev, CC BY 4.0 (named in Credits). The original file (3.5 MB, 43k vertices) was simplified to about 7k vertices (700 KB), normal maps and clearcoat removed, textures webp; it already had a 31-bone rig and Idle / Walk / Trot / Run / Sit / Bark clips, kept Idle, Run, Bark. Not in the offline install list (saved the first time it is used).
+- The shop card shows a picture of the dog rendered from its own file.
+
+## v149
+
+- PLAY is now a real 3D decal lying flat on the chakra top (src/playDecal.ts): heavy rough gold letters, bevel, bronze extrusion, glow; in front of the hero's feet (the feet hide it where they overlap). #playBtn is only the invisible tap area. It also draws LOADING... and UNLOCK / price.
+- Hero portraits are embedded in the code (src/faceData.ts): the Heroes cards no longer depend on public/faces being uploaded (the old src/uiart/ folder was missing from the zip, so nothing was bundled).
+- Heroes page: the price is written next to the hero name (gold chip, or OWNED), on the UNLOCK button, and under every hero in the thumbnail row.
+- Credits: a tiny button in the corner of Settings; the credits open as a small card in the bottom-right corner instead of a full-screen page.
+- Dog (unchanged model): soft contact shadow under it, follows the runner's hops.
+
 ## v148
 
 - Two new heroes, **Liveon** (`public/models/liveon/Character.glb`) and **Junior** (`public/models/junior/Character.glb`); prices: Liveon 110 gold, Junior 100 gold (CHAR_PRICE in game.ts). Both use the shared Mixamo skeleton, so all clips play on them.

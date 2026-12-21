@@ -1129,10 +1129,11 @@ body #menu.page-heroes #heroCard #heroTitle{font-size:clamp(13px,4.2vw,17px) !im
         <section class="menu-panel hidden" data-menu-panel="shop">
           <div class="shop-wallet"><span><i class="cn"></i><b id="shopCoins">0</b></span><span><img class="gi" src="tex/goldbar.webp" alt="gold"><b id="shopTokens">0</b></span></div>
           <div class="s-title"><i>&#9889;</i><b>BOARDS</b><em>&amp; POWER-UPS!</em></div>
-          <div class="shop-tabs"><button data-cat="boards" class="on">BOARDS</button><button data-cat="power">POWER-UPS</button><button data-cat="box">MYSTERY BOX</button></div>
+          <div class="shop-tabs"><button data-cat="boards" class="on">BOARDS</button><button data-cat="power">POWER-UPS</button><button data-cat="box">MYSTERY BOX</button><button data-cat="dogs">DOGS</button></div>
           <div class="shop-grid" data-show="boards">
             <div id="boardCards" style="display:contents"></div><div id="boostCards" style="display:contents"></div><!-- one card per hoverboard, made by game.ts from boards.ts -->
             <div class="shop-item gem" data-cat="box" aria-label="Mystery box"><strong>Mystery Box</strong><div class="preview"><svg viewBox="0 0 64 48"><ellipse cx="32" cy="43" rx="22" ry="3" fill="#0006"/><path d="M10 20h44v22H10z" fill="#d4202e" stroke="#ffd0c8" stroke-width="2"/><path d="M6 14h52v9H6z" fill="#ff5a4a" stroke="#ffd0c8" stroke-width="2"/><path d="M28 14h8v28h-8z" fill="#ffd24a"/><path d="M32 14c-8-12-18-4-8 0M32 14c8-12 18-4 8 0" fill="none" stroke="#ffd24a" stroke-width="3.5" stroke-linecap="round"/><text x="32" y="36" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" stroke="#6a0a14" stroke-width=".6">?</text></svg></div><small id="mysteryResultMini"></small><button id="mysteryBtn"><i class="cn"></i>250</button></div>
+            <div id="dogCards" style="display:contents"></div><!-- v150: one card per dog skin, made by game.ts from dogSkins.ts -->
             <div id="bikeCards" style="display:contents"></div><!-- one card per motorbike, made by game.ts from bikes.ts -->
           </div>
           
@@ -1277,11 +1278,11 @@ body #menu.page-heroes #heroCard #heroTitle{font-size:clamp(13px,4.2vw,17px) !im
       })();
     </script>
     <script type="module" src="./src/main.ts"></script>
-  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v148</div>
+  <div id="build-ver" style="position:fixed;left:8px;bottom:4px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000">v153</div>
   <div id="creditsBox" hidden role="dialog" aria-label="Credits">
 <div class="cr-in"><h2>Credits</h2>
 <p>3D models from Sketchfab, CC BY 4.0 unless marked. Some were made smaller for this game.</p>
-<ul><li>"Sidewalk" - Kadre</li><li>"Bsa Cycle" - Chandu merovix</li><li>"People at Restaurant Street" - AGUNG.IHACKSTUFF</li><li>"Police car" - Mateusz Woliński</li><li>"City pack 8" - Pasha</li><li>"railway station" - Igor Tretyakov</li><li>"Abbey Street Railway Bridge" - artfletch</li><li>"Railway Underground" - Gert-Jan van den Boom (CC BY-SA 4.0, simplified)</li><li>"Modular Railway Section part.2" - romullus (CC BY-SA 4.0, simplified)</li><li>Hoverboard "Camo Jet" - XSTUDIOS15</li><li>"Fortnite Hoverboard" - Whitend</li><li>"Beta Board" - Stathampen</li><li>"Three Cylinder Naked Street Bike" - Jamie Hamel-Smith</li><li>"Motorcycle - Custom Bike JAWA" - kreems</li><li>"Hover Board" - Fnabwest</li><li>"Hover Board - Custom Skin" - walter sanchez</li><li>"Magnet" - photon</li><li>"Stylised Magnet" - AlienDev</li><li>"Sheild Color" - 3Dalarcon</li><li>"Lightning | Low Poly" - games.rabidus</li><li>"LIGHTING RIGG 8 METER CENTER" - eventdesignws</li><li>"Chakra 05 — Viśuddha | PAPP" - consciousfractal</li><li>"Low Poly City" - kabukidanshii</li><li>"Just People" - Miguelangelo Rosario</li></ul>
+<ul><li>"Siberian Husky" - vinish.dev (CC BY 4.0, simplified; vinish.dev/free-3d-models)</li><li>"Beagle" - vinish.dev (CC BY 4.0, simplified; vinish.dev/free-3d-models)</li><li>"Dalmatian" - vinish.dev (CC BY 4.0, simplified; vinish.dev/free-3d-models)</li><li>"Sidewalk" - Kadre</li><li>"Bsa Cycle" - Chandu merovix</li><li>"People at Restaurant Street" - AGUNG.IHACKSTUFF</li><li>"Police car" - Mateusz Woliński</li><li>"City pack 8" - Pasha</li><li>"railway station" - Igor Tretyakov</li><li>"Abbey Street Railway Bridge" - artfletch</li><li>"Railway Underground" - Gert-Jan van den Boom (CC BY-SA 4.0, simplified)</li><li>"Modular Railway Section part.2" - romullus (CC BY-SA 4.0, simplified)</li><li>Hoverboard "Camo Jet" - XSTUDIOS15</li><li>"Fortnite Hoverboard" - Whitend</li><li>"Beta Board" - Stathampen</li><li>"Three Cylinder Naked Street Bike" - Jamie Hamel-Smith</li><li>"Motorcycle - Custom Bike JAWA" - kreems</li><li>"Hover Board" - Fnabwest</li><li>"Hover Board - Custom Skin" - walter sanchez</li><li>"Magnet" - photon</li><li>"Stylised Magnet" - AlienDev</li><li>"Sheild Color" - 3Dalarcon</li><li>"Lightning | Low Poly" - games.rabidus</li><li>"LIGHTING RIGG 8 METER CENTER" - eventdesignws</li><li>"Chakra 05 — Viśuddha | PAPP" - consciousfractal</li><li>"Low Poly City" - kabukidanshii</li><li>"Just People" - Miguelangelo Rosario</li></ul>
 <p>Other: Kit by OP Studios. Kenney (CC0). Mixamo (Adobe). Pictures: Vecteezy.com.</p>
 <p>creativecommons.org/licenses/by/4.0<br>creativecommons.org/licenses/by-sa/4.0</p></div>
 <button type="button" onclick="this.parentElement.hidden=true">CLOSE</button></div>
@@ -1291,6 +1292,30 @@ body #menu.page-heroes #heroCard #heroTitle{font-size:clamp(13px,4.2vw,17px) !im
 #creditsBox[hidden]{display:none}
 #creditsBox .cr-in{flex:1;overflow-y:auto;touch-action:pan-y}
 #creditsBox button{min-height:44px;border-radius:12px;border:2px solid #bfe8ff;background:#1250c0;color:#fff;font-weight:900}
+
+/* v150: Shop > DOGS tab */
+#menu#menu [data-menu-panel="shop"] .shop-grid:not([data-show="dogs"]) .shop-item[data-cat="dogs"]{display:none!important}
+#menu#menu [data-menu-panel="shop"] .shop-grid[data-show="dogs"] .shop-item:not([data-cat="dogs"]){display:none!important}
+#menu#menu [data-menu-panel="shop"] .shop-grid[data-show="dogs"] .shop-item[data-cat="dogs"]{display:flex!important}
+#menu#menu [data-menu-panel="shop"] .shop-grid[data-show="dogs"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;justify-content:stretch!important}
+/* v149: hero price on the Heroes page (title chip, UNLOCK button, thumbnails) */
+#heroTitle .tprice{float:right;display:inline-flex;align-items:center;gap:4px;margin-top:2px;padding:2px 8px;border-radius:12px;background:linear-gradient(#ffe36a,#e9a100);border:2px solid #fff3a0;color:#4a2600;font:900 14px/1 system-ui;font-style:normal;text-shadow:none;-webkit-text-stroke:0;letter-spacing:0;box-shadow:0 2px 0 #7a4500}
+#heroTitle .tprice.own{background:linear-gradient(#8cf26a,#1f9a22);border-color:#fff;color:#fff;box-shadow:0 2px 0 #0d5a12}
+#heroTitle .tprice .gi{width:18px;height:14px;object-fit:contain}
+html body #heroAct.buy{font-size:24px!important;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:min(74vw,290px)!important}
+html body #heroAct .pr{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:16px;background:rgba(5,20,60,.55);color:#ffe066;font:900 20px/1 system-ui;letter-spacing:0;font-style:normal}
+html body #heroAct .pr .gi{width:24px;height:18px;object-fit:contain}
+#heroThumbs .pr{display:flex;align-items:center;justify-content:center;gap:2px;margin-top:1px;font:900 10px/1 system-ui;color:#ffe066;text-shadow:0 1px 0 #000a}
+#heroThumbs .pr.own{color:#9dff8a}
+#heroThumbs .pr .gi{width:13px;height:10px;object-fit:contain}
+#heroThumbs button.cur .pr{color:#4a2600;text-shadow:none}
+/* v149: Credits: a tiny button in the corner of Settings and a small card in the bottom-right corner (no full-screen page) */
+html body #creditsBtn{display:block;margin:6px 8px 0 auto!important;padding:3px 10px!important;min-height:0!important;height:auto!important;font-size:10px!important;font-weight:800;border-radius:9px!important;border:1px solid #8fc8ff!important;background:rgba(18,80,192,.55)!important;opacity:.85;letter-spacing:.5px}
+html body #creditsBox{inset:auto 8px calc(8px + env(safe-area-inset-bottom,0px)) auto!important;width:min(76vw,280px);max-height:50vh;padding:8px 10px!important;border-radius:14px;border:2px solid #4b8ee8;background:rgba(8,20,60,.96)!important;box-shadow:0 8px 24px #000a;font-size:10.5px!important;line-height:1.35!important}
+html body #creditsBox h2{font-size:13px;margin:0 0 4px}
+html body #creditsBox p{margin:3px 0}
+html body #creditsBox ul{margin:3px 0;padding-left:14px}
+html body #creditsBox button{min-height:26px!important;font-size:11px;padding:0 14px;margin-top:6px;align-self:flex-end}
 
 /* v114: smaller in-run HUD; long hero names stay inside the card */
 #hudRight,#power,#shield{zoom:calc(.75 * var(--uiz, 1))}
@@ -1728,6 +1753,13 @@ html body #menu.page-heroes #heroCard .hb b{display:flex;gap:2px}
 html body #menu.page-heroes #heroCard .hb b i{width:6px!important;height:6px!important}
 @media(max-height:720px){html body #menu.page-heroes #heroCard{bottom:calc(env(safe-area-inset-bottom,0px) + 70px + clamp(68px,20vw,82px) + 6px)!important}}
 </style>
+<style>
+/* v152: the new hero logo fills the loading screen (its own background is black) */
+#loading{background:#000!important;justify-content:flex-end!important;gap:12px!important;}
+#loading .loadlogo{flex:1 1 0;min-height:0;width:100%!important;max-width:none!important;max-height:none!important;object-fit:contain;filter:none!important;animation:none!important;}
+#loading .loadtrack{flex:none;margin-bottom:max(22px,4vh);border-color:#ff4fc3!important;}
+#loading #loadbar{background:linear-gradient(90deg,#ff2fa8,#ffd23d)!important;box-shadow:0 0 14px #ff2fa8!important;}
+</style>
 </body>
 </html>
 
@@ -1825,6 +1857,8 @@ html body #over .o-title,html body #over .o-title span{font-size:clamp(30px,9vw,
 html body #pause button.btn,html body #daily button.btn{font-size:clamp(18px,5vw,22px)!important;min-height:56px!important;height:auto!important}
 /* v145: PLAY is painted on the chakra */
 html body #menu:not(.panel-open) #playBtn.onChakra{background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;height:auto!important;padding:0!important;border-radius:0!important;overflow:visible!important;letter-spacing:.12em!important;text-indent:.12em!important;text-align:center!important;font-size:var(--playFs,56px)!important;font-weight:1000!important;font-style:italic!important;line-height:1!important;color:#fff3b0!important;-webkit-text-stroke:2px #8a4300;paint-order:stroke fill;text-shadow:0 1px 0 #ffd35a,0 2px 0 #f5b72a,0 3px 0 #e29a14,0 4px 0 #c97f0c,0 5px 0 #aa6606,0 6px 0 #8a4a02,0 7px 0 #6e3600,0 8px 0 #5a2a00,0 12px 10px rgba(0,0,0,.55),0 0 18px #ffd54a,0 0 40px #ff9d00!important;animation:chPlay 1.6s ease-in-out infinite!important;white-space:nowrap}
+html body #menu:not(.panel-open) #playBtn.onChakra,html body #menu:not(.panel-open) #playBtn.onChakra.wait,html body #menu:not(.panel-open) #playBtn.onChakra.locked{color:transparent!important;-webkit-text-stroke:0!important;text-shadow:none!important;filter:none!important;animation:none!important;opacity:1!important;-webkit-tap-highlight-color:transparent}
+/* v149: the visible PLAY is a 3D decal on the chakra (src/playDecal.ts); the button above is only the invisible tap area */
 html body #menu:not(.panel-open) #playBtn.onChakra::after,html body #menu:not(.panel-open) #playBtn.onChakra::before{display:none!important}
 html body #menu:not(.panel-open) #playBtn.onChakra.wait{font-size:calc(var(--playFs,56px)*.42)!important;filter:none!important;opacity:.8}
 html body #menu:not(.panel-open) #playBtn.onChakra.locked{white-space:pre-line!important;font-size:calc(var(--playFs,56px)*.55)!important;letter-spacing:.04em!important;line-height:1.15!important}

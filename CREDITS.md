@@ -35,3 +35,7 @@ Licence texts: https://creativecommons.org/licenses/by/4.0 and https://creativec
 
 Note: the models "ghetto" houses, "building_pack" (bpack-1..6) and the New City skyline are used in the New City; the project did not record their authors.
 If you know them, add them here and to the Credits box in `index.html` (search for `creditsBox`).
+
+- "Dalmatian" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Used as a dog skin (`public/models/dog/Dalmatian.glb`): simplified to about 7k vertices, normal maps and clearcoat removed, textures as webp, only the Idle / Run / Bark clips kept.
+- "Siberian Husky" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Dog skin (`public/models/dog/Husky.glb`): simplified, normal maps and clearcoat removed, textures as webp, only Idle / Run / Bark kept.
+- "Beagle" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Dog skin (`public/models/dog/Beagle.glb`): simplified, normal maps and clearcoat removed, textures as webp, only Idle / Run / Bark kept.
