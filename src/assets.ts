@@ -451,7 +451,7 @@ async function addHouses(gl: GLTFLoader, kit: Kit, out: BuildingTpl[], names: st
 
 async function addPowerups(gl: GLTFLoader, a: Assets) {
   await Promise.all(
-    ['magnet', 'jetpack', 'hoverboard', 'double', 'sneakers', 'barrier'].map(async (n) => {
+    ['magnet', 'jetpack', 'hoverboard', 'double', 'sneakers'] /* v153: no 'barrier' model: the striped stopper is drawn in code */.map(async (n) => {
       try {
         // Use the supplied, texture-compressed Stylised Magnet. Keep the previous
         // in-game magnet as a guaranteed fallback if the new asset cannot load.

@@ -307,6 +307,7 @@ export class Spawner {
       }
     }
     this.updateAmbient(dz, dt);
+    this.lastDz = dz;
     for (const pool of [this.stars, this.dollars]) {
       for (let i = pool.items.length - 1; i >= 0; i--) {
         const c = pool.items[i];
@@ -319,7 +320,7 @@ export class Spawner {
         }
         c.rotation += dt * 4;
         pool.write(c);
-        if (c.z > 12) {
+        if (c.z - dz > 0.35) { // v153: a coin that has gone past the runner is removed (it never comes out behind him)
           pool.free(c);
         }
       }
@@ -465,6 +466,7 @@ export class Spawner {
   }
 
   /** Collect coins touching the player; returns how many were collected */
+  private lastDz = 0;
   collect(px: number, py: number, h: number): number {
     let n = 0;
     const cy = py + h * 0.5;
@@ -472,7 +474,7 @@ export class Spawner {
       for (let i = pool.items.length - 1; i >= 0; i--) {
         const c = pool.items[i];
         const wide = pool === this.dollars ? 0.95 : 0.9; // v84: jetpack lines are one per lane: only the line you are flying over is picked up
-        if (c.z > -0.9 && c.z < 0.35 && Math.abs(c.x - px) < wide && Math.abs(c.y - cy) < 1.1) {
+        if (c.z > -0.9 && c.z - this.lastDz < 0.35 && /* v153: swept, so slow phones do not miss coins */ Math.abs(c.x - px) < wide && Math.abs(c.y - cy) < 1.1) {
           pool.free(c);
           n += pool.value;
         }
@@ -593,7 +595,7 @@ export class Spawner {
    * Returns the length of the whole pair.
    */
   private addCityRampPair(x: number, z0: number, speed: number): number {
-    const gap = THREE.MathUtils.clamp(speed * 0.45, 8, 26);
+    const gap = THREE.MathUtils.clamp(speed * 0.45, 8, 45);
     const first = this.obstacles.length;
     this.addTrain(x, z0 - 3.6, 7.2, 'br', 0, true);
     const car = this.obstacles[first];
@@ -640,7 +642,7 @@ export class Spawner {
   private spawnRoofRun(lane: number, z0: number, speed: number): number {
     const x = C.LANES[lane];
     const count = Math.random() < 0.5 ? 2 : 3;
-    const gap = THREE.MathUtils.clamp(speed * 0.45, 8, 26); // v136: wide enough that a runner who does not jump drops (more than ROOF_CATCH) and hits the next car
+    const gap = THREE.MathUtils.clamp(speed * 0.45, 8, 45); // v136: wide enough that a runner who does not jump drops (more than ROOF_CATCH) and hits the next car
     let near = z0; // end of the next train that faces the player
     for (let i = 0; i < count; i++) {
       const len = this.cityMode ? 7.2 : (6 + Math.floor(Math.random() * 3)) * 4.8; // 6-8 carriages

@@ -74,12 +74,12 @@ export class Police {
 
   chase(dt: number, x: number, onGround: boolean, chasing: boolean) {
     this.ring.visible = false;
-    const want = chasing && onGround ? 3.0 : 7;
+    const want = chasing && onGround ? 2.4 : 7; // v153: closer, so head and body are on screen
     this.z += (want - this.z) * (1 - Math.exp(-dt * 4));
     this.root.visible = !!this.mixer && this.z < 5.2;
     if (!this.root.visible) return;
     this.play(this.run);
-    this.root.position.set(x - 0.55, C.FLOOR_Y, this.z);
+    this.root.position.set(x - 0.9, C.FLOOR_Y, this.z);
     this.root.rotation.y = Math.PI;
     this.mixer!.update(dt);
   }

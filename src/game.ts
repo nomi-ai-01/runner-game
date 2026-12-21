@@ -1,4 +1,7 @@
 import { makeChakraPlatform } from './chakraPlatform';
+import { PlayDecal } from './playDecal';
+import { DOG_SKINS, dogSkin } from './dogSkins';
+import { FACES } from './faceData';
 import { makeOwnerStage, OLD_STAGE } from './ownerStage';
 import { renderOffers, type Boost } from './offers';
 import { bumpQuests, renderQuests } from './quests';
@@ -99,6 +102,7 @@ export class Game {
   }
   // v66: the Chakra platform (CC-BY, consciousfractal, see CREDITS.md): a 3D pedestal with the model's top view baked into a crisp texture
   private chakra = makeChakraPlatform();
+  private playDecal = new PlayDecal(); // v149: PLAY lies flat on the chakra (3D), #playBtn is only the invisible tap area
   /** v138: Lucky Spin: while the wheel runs the chakra angle comes from here (null = idle turning); spinCam = look down at the wheel */
   spinAngle: number | null = null;
   spinCam = false;
@@ -203,6 +207,7 @@ export class Game {
     this.chakra.scale.setScalar(0.62);
     this.chakra.visible = false;
     this.scene.add(this.chakra);
+    this.scene.add(this.playDecal.mesh);
     {
       const ringMat = new THREE.MeshBasicMaterial({ color: 0x4fd8ff, transparent: true, opacity: 0.95 });
       const outer = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.06, 10, 72), ringMat); outer.rotation.x = Math.PI / 2;
@@ -229,7 +234,7 @@ export class Game {
       this.scene.add(pod);
     }
     this.dog.onBark = () => audio.bark();
-    void this.dog.load(); // optional: if the file is missing the game simply has no dog
+    this.dog.setSkin(this.save.ownedDogs.includes(this.save.dog) ? this.save.dog : 'terrier'); // optional: if the file is missing the game simply has no dog
 
     window.addEventListener('resize', () => this.resize());
     window.visualViewport?.addEventListener('resize', () => this.resize());
@@ -583,6 +588,7 @@ export class Game {
     if (ok) audio.swish(); // soft whoosh when changing track
   }
 
+  private coinBuzzAt = -1;
   private vibrate(p: number | number[]) {
     if (!this.save.soundEnabled) return;
     try { navigator.vibrate?.(p); } catch { /* vibration not supported */ }
@@ -644,7 +650,7 @@ export class Game {
   private faceId = '';
   private faceAt = 0;
   private faceKey(id: string) { return 'trackoo.face.' + id; }
-  private faceSrc(id: string) { return `faces/${id}.webp?v=61`; } // 3D head shots rendered from the models
+  private faceSrc(id: string) { return FACES[id] ?? `faces/${id}.webp?v=62`; } // 3D head shots rendered from the models
   private grabFace() {
     if (this.menuTab === 'characters') return; // v60: portraits are shipped in faces/
     if (!this.faceId || performance.now() < this.faceAt || this.menuTab !== 'characters' || this.state !== 'menu' || Math.abs(this.camera.position.z - 3.75) > 0.15) return;
@@ -678,15 +684,17 @@ export class Game {
     const names = ['Speed', 'Magnet', 'Jetpack', 'Score Boost'];
     $('heroBars').innerHTML = names.map((n, i) => `<div class="hb">${HERO_ICONS[i]}<span>${n}</span><b>${Array.from({ length: 7 }, (_, k) => `<i class="${k < this.stat(i) ? 'on' : ''}"></i>`).join('')}</b></div>`).join('');
     const owned = this.isOwned(id);
-    $('heroTitle').textContent = CHARACTERS.find((c) => c.id === id)?.name ?? '';
+    const hname = CHARACTERS.find((c) => c.id === id)?.name ?? '';
+    $('heroTitle').innerHTML = `${hname}<span class="tprice${owned ? ' own' : ''}">${owned ? '&#10003; OWNED' : `<img class="gi" src="tex/goldbar.webp" alt=""> ${this.charPrice(id)}`}</span>`; // v149: the price is written next to the name
     $('heroState').innerHTML = owned ? '<b><i class="ok">&#10003;</i>SELECTED</b>' : `<b><i class="lockicon"></i><img class="gi" src="tex/goldbar.webp" alt="gold"> ${this.charPrice(id)}</b>`;
     $('heroCoins').textContent = fmt(this.save.coins);
     $('heroGold').textContent = fmt(this.save.tokens);
     const act = $('heroAct');
-    act.textContent = owned ? 'EQUIP' : 'UNLOCK';
-    act.setAttribute('aria-label', act.textContent);
+    act.innerHTML = owned ? 'EQUIP' : `UNLOCK<span class="pr"><img class="gi" src="tex/goldbar.webp" alt=""> ${this.charPrice(id)}</span>`;
+    act.setAttribute('aria-label', owned ? 'EQUIP' : `UNLOCK ${this.charPrice(id)} gold`);
+    act.classList.toggle('buy', !owned);
     act.classList.toggle('sel', owned);
-    $('heroThumbs').innerHTML = CHARACTERS.map((c) => `<button data-hid="${c.id}" class="${c.id === id ? 'cur' : ''}">${this.faceSrc(c.id) ? `<img class="face" src="${this.faceSrc(c.id)}" alt="">` : `<em>${c.name[0]}</em>`}<span>${c.name}</span>${this.isOwned(c.id) ? '' : '<i class="lockicon"></i>'}</button>`).join('');
+    $('heroThumbs').innerHTML = CHARACTERS.map((c) => `<button data-hid="${c.id}" class="${c.id === id ? 'cur' : ''}">${this.faceSrc(c.id) ? `<img class="face" src="${this.faceSrc(c.id)}" alt="">` : `<em>${c.name[0]}</em>`}<span>${c.name}</span>${this.isOwned(c.id) ? '<small class="pr own">&#10003;</small>' : `<small class="pr"><img class="gi" src="tex/goldbar.webp" alt=""> ${this.charPrice(c.id)}</small><i class="lockicon"></i>`}</button>`).join('');
   }
   private charPrice(id: string) { return Game.CHAR_PRICE[id] ?? gold(60); } // gold bars
   private isOwned(id: string) { return this.save.unlockedChars.includes(id); }
@@ -936,10 +944,12 @@ export class Game {
     bind('xc1', () => buyCoins(1)); bind('xc10', () => buyCoins(10));
     this.renderBoardCards();
     this.renderBikeCards();
+    this.renderDogCards();
     const tabs = document.querySelectorAll<HTMLButtonElement>('.shop-tabs button');
     tabs.forEach((t) => t.addEventListener('click', () => {
       tabs.forEach((o) => o.classList.toggle('on', o === t));
       document.querySelector<HTMLElement>('.shop-grid')!.dataset.show = t.dataset.cat;
+      if (t.dataset.cat === 'dogs') void this.refreshDogPreviews();
     }));
   }
 
@@ -995,6 +1005,57 @@ export class Game {
       this.bikeEls.set(b.id, { status, btn });
     }
   }
+  /** v150: one shop card per dog skin (dogSkins.ts): buy with gold, then use. The dog is the one that chases the runner after a stumble. */
+  private dogEls = new Map<string, { status: HTMLElement; btn: HTMLButtonElement }>();
+  private renderDogCards() {
+    const host = document.getElementById('dogCards');
+    if (!host) return;
+    host.textContent = '';
+    for (const d of DOG_SKINS) {
+      const card = document.createElement('div');
+      card.className = 'shop-item gem';
+      card.dataset.cat = 'dogs';
+      card.setAttribute('aria-label', d.name + ' dog');
+      const prev = document.createElement('div');
+      prev.className = 'preview';
+      prev.dataset.dog = d.id;
+      prev.innerHTML = BOARD_FALLBACK_SVG;
+      const title = document.createElement('strong');
+      title.textContent = d.name;
+      const status = document.createElement('small');
+      const btn = document.createElement('button');
+      btn.addEventListener('click', () => this.dogAction(d.id));
+      card.append(title, prev, status, btn);
+      host.appendChild(card);
+      this.dogEls.set(d.id, { status, btn });
+    }
+  }
+  private dogAction(id: string) {
+    const def = dogSkin(id);
+    if (!this.save.ownedDogs.includes(def.id)) {
+      if (this.save.tokens < def.price) return;
+      this.save.tokens -= def.price;
+      this.save.ownedDogs.push(def.id);
+    }
+    this.save.dog = def.id;
+    this.dog.setSkin(def.id);
+    writeSave(this.save); this.refreshMenu();
+  }
+  /** the dog cards show the real dog, rendered once from its own file (the file is downloaded the first time the DOGS tab is opened) */
+  private dogPreviewsBusy = false;
+  private async refreshDogPreviews() {
+    if (this.dogPreviewsBusy) return;
+    this.dogPreviewsBusy = true;
+    try {
+      for (const d of DOG_SKINS) {
+        const el = document.querySelector(`.preview[data-dog="${d.id}"]`);
+        if (!el || this.previews.has('dog-' + d.id)) continue;
+        const url = await this.dog.previewUrl(d.id, (o) => this.previewOf(o));
+        if (url) { el.innerHTML = `<img alt="" src="${url}">`; this.previews.add('dog-' + d.id); }
+      }
+    } finally { this.dogPreviewsBusy = false; }
+  }
+
   private bikeAction(id: string) {
     const def = bikeDef(id);
     if (!def) return;
@@ -1040,7 +1101,7 @@ export class Game {
       const dl = new THREE.DirectionalLight(0xffffff, 2.4);
       dl.position.set(2, 4, 3);
       sc.add(dl);
-      const clone = obj.clone(true);
+      const clone = obj.userData.noClone ? obj : obj.clone(true);
       clone.visible = true;
       sc.add(clone);
       const box = new THREE.Box3().setFromObject(clone);
@@ -1048,7 +1109,7 @@ export class Game {
       const sz = box.getSize(new THREE.Vector3());
       clone.position.sub(c);
       const cam = new THREE.PerspectiveCamera(28, 1, 0.05, 60);
-      const d = Math.max(sz.x, sz.y, sz.z) * 2.5;
+      const d = Math.max(sz.x, sz.y, sz.z) * 2.5 * ((clone.userData.zoom as number) ?? 1);
       cam.position.set(d * 0.62, d * 0.5, d * 0.78);
       cam.lookAt(0, 0, 0);
       r.setRenderTarget(rt);
@@ -1297,6 +1358,15 @@ export class Game {
       el.btn.innerHTML = on ? 'TAKE OFF' : owned ? 'USE' : `<img class="gi" src="tex/goldbar.webp" alt="gold">${b.price} BUY`;
       el.btn.disabled = !owned && this.save.tokens < b.price;
     }
+    for (const d of DOG_SKINS) {
+      const el = this.dogEls.get(d.id);
+      if (!el) continue;
+      const owned = this.save.ownedDogs.includes(d.id);
+      const on = owned && this.save.dog === d.id;
+      el.status.textContent = on ? 'IN USE' : owned ? 'OWNED' : '';
+      el.btn.innerHTML = on ? 'IN USE' : owned ? 'USE' : `<img class="gi" src="tex/goldbar.webp" alt="gold">${d.price} BUY`;
+      el.btn.disabled = on || (!owned && this.save.tokens < d.price);
+    }
     for (const b of BIKES) {
       const el = this.bikeEls.get(b.id);
       if (!el) continue;
@@ -1397,7 +1467,7 @@ export class Game {
     this.reviveCount = 0;
     this.coinsBanked = 0;
     this.bonusScore = 0;
-    this.coinMilestone = 0;
+    this.coinMilestone = 0; this.coinBuzzAt = -1;
     this.distAcc = 0;
     this.player.setMenu();
     this.player.startRun();
@@ -1503,7 +1573,7 @@ export class Game {
       this.player.floorY = this.spawner.surfaceAt(this.player.x, this.player.y, this.player.previousSupport());
       this.player.update(dt, this.speed);
       this.dog.update(dt, this.speed, this.player, this.stumbleT > 0); // chases for the 5 s after a stumble
-      this.police.chase(dt, this.player.x, this.player.floorY < 0.05 && this.player.hover <= 0, this.stumbleT > 0);
+      this.police.chase(dt, this.player.x, this.player.floorY < 0.05 && this.player.hover <= 0, this.stumbleT > 0 || this.elapsed < 5); // v153: the police is seen behind the runner at the start of a run
       this.updatePower(dt);
       // footsteps: one per stride while running on the ground (not while sliding, flying or riding)
       this.stepT -= dt;
@@ -1528,6 +1598,7 @@ export class Game {
         this.trackMission('coins', got);
         this.coinsRun += got * (this.weeklyDoubleCoins || this.x2Coins ? 2 : 1);
         audio.coin();
+        if (this.elapsed - this.coinBuzzAt > 0.15) { this.coinBuzzAt = this.elapsed; this.vibrate(10); } // short, not on every coin of a line
         this.sparkle();
         // coin meter: har 100 coins par bonus
         const ms = Math.floor(this.coinsRun / 100);
@@ -1618,10 +1689,15 @@ export class Game {
   // v145: the PLAY button is written on the chakra the hero stands on (flat on its top, in front of his feet)
   private chakraDims?: { r: number; top: number };
   private playHome?: { parent: HTMLElement; next: ChildNode | null };
+  private playClock = 0;
   private placePlay() {
     const b = $('playBtn');
+    const now = performance.now();
+    const dt = this.playClock ? Math.min(0.1, (now - this.playClock) / 1000) : 0.016;
+    this.playClock = now;
     const on = this.state === 'menu' && this.menuTab === 'play' && this.chakra.visible && !$('menu').classList.contains('panel-open');
     if (!on) {
+      this.playDecal.hide();
       if (b.classList.contains('onChakra')) { b.classList.remove('onChakra'); b.style.cssText = ''; }
       if (this.playHome) { this.playHome.parent.insertBefore(b, this.playHome.next); this.playHome = undefined; } // back into the bottom bar
       return;
@@ -1629,16 +1705,18 @@ export class Game {
     // v147: while it is written on the chakra the button lives directly in the full-screen #menu overlay, so its position is plain viewport coordinates
     const menuEl = $('menu');
     if (b.parentElement !== menuEl) { this.playHome = { parent: b.parentElement as HTMLElement, next: b.nextSibling }; menuEl.appendChild(b); }
-    if (!this.chakraDims) {
-      const box = new THREE.Box3().setFromObject(this.chakra);
-      this.chakraDims = { r: (box.max.x - box.min.x) / 2, top: box.max.y - this.chakra.position.y };
-    }
-    const { r, top } = this.chakraDims;
-    this.camera.updateMatrixWorld();
+    // v149: the visible PLAY is the 3D decal flat on the top face (radius 1.32 local), centred in front of the hero's feet; the HTML button is only the invisible tap area on top of it
+    const sc = this.chakra.scale.x;
+    const R = 1.32 * sc;
     const p = this.chakra.position;
-    const c = new THREE.Vector3(p.x, p.y + top, p.z + r * 0.80).project(this.camera);
-    const l = new THREE.Vector3(p.x - r * 0.62, p.y + top, p.z + r * 0.80).project(this.camera);
-    const rr = new THREE.Vector3(p.x + r * 0.62, p.y + top, p.z + r * 0.80).project(this.camera);
+    const topY = p.y + 0.4 * sc + 0.006;
+    const zc = p.z + R * 0.58;
+    this.playDecal.setText(b.textContent || 'PLAY', b.classList.contains('wait'));
+    this.playDecal.place(p.x, topY, zc, R * 1.45, dt);
+    this.camera.updateMatrixWorld();
+    const c = new THREE.Vector3(p.x, topY, zc).project(this.camera);
+    const l = new THREE.Vector3(p.x - R * 0.62, topY, zc).project(this.camera);
+    const rr = new THREE.Vector3(p.x + R * 0.62, topY, zc).project(this.camera);
     const W = window.innerWidth, H = window.innerHeight;
     const cx = (c.x * 0.5 + 0.5) * W, cy = (-c.y * 0.5 + 0.5) * H;
     const wpx = Math.max(120, Math.abs(rr.x - l.x) * 0.5 * W);
@@ -1726,6 +1804,7 @@ export class Game {
     if (type === 'shield') { this.giveShield(); return; }
     const rates: Record<string, number> = { magnet: 1, jetpack: 1.25, hoverboard: 0.85, bike: 0.95, double: 1.5, sneakers: 1.15 };
     audio.power(rates[type] ?? 1);
+    this.vibrate(45);
     this.trackMission('powers', 1);
     this.endPower(false);
     const dur = Game.POWER_TIME[type] * (type === 'magnet' ? this.statMul(1) : type === 'jetpack' ? this.statMul(2) : type === 'double' ? this.statMul(0) : 1);

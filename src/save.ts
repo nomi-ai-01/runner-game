@@ -39,6 +39,8 @@ export interface SaveData {
   diamonds: number; // v85: the rarest currency: opens the New City map
   ownedMaps: string[]; // v85: maps opened with diamonds ('karachi' is always there)
   map: string; // v85: the map that is played ('karachi' | 'city')
+  ownedDogs: string[]; // v150: dog skins bought with gold (see dogSkins.ts); 'terrier' is free
+  dog: string; // the dog skin that chases the runner
   pendingSet: { coins: number; tokens: number; dia: number } | null; // v98: finished mission-set reward waiting for its CLAIM button
 }
 const KEY = 'karachi-dash-3d-save';
@@ -46,7 +48,7 @@ const DEFAULTS: SaveData = {
   boost: '', offerDay: '', x2Run: false, quests: newQuests(), best: 0, coins: 0, tokens: 0, ownedRides: [], equippedRide: null, ownedBoards: [], board: '', ownedBikes: [], bike: '',
   soundEnabled: true, musicEnabled: true, quality: 'medium',
   tutorialSeen: false, language: 'en', controls: 'swipe', missionDate: '', missionProgress: 0, missionClaimed: false,
-  missions: [], missionSet: 0, unlockedChars: ['sumilee', 'ember'], loginDate: '', loginDay: 0, diamonds: 0, ownedMaps: [], map: 'karachi', pendingSet: null,
+  missions: [], missionSet: 0, unlockedChars: ['sumilee', 'ember'], loginDate: '', loginDay: 0, diamonds: 0, ownedMaps: [], map: 'karachi', ownedDogs: ['terrier'], dog: 'terrier', pendingSet: null,
 };
 
 export function loadSave(): SaveData {
@@ -96,17 +98,19 @@ export function loadSave(): SaveData {
         diamonds: Math.max(0, Math.floor(Number(d.diamonds) || 0)),
         ownedMaps: Array.isArray(d.ownedMaps) ? [...new Set<string>(d.ownedMaps.filter((v: unknown) => v === 'city'))] : [],
         pendingSet: d.pendingSet && typeof d.pendingSet === 'object' ? { coins: Math.max(0, Math.floor(Number(d.pendingSet.coins) || 0)), tokens: Math.max(0, Math.floor(Number(d.pendingSet.tokens) || 0)), dia: Math.max(0, Math.floor(Number(d.pendingSet.dia) || 0)) } : null,
+        ownedDogs: [...new Set<string>(['terrier', ...(Array.isArray(d.ownedDogs) ? d.ownedDogs.filter((v: unknown) => typeof v === 'string') : [])])],
+        dog: typeof d.dog === 'string' ? d.dog : 'terrier',
         map: d.map === 'city' && Array.isArray(d.ownedMaps) && d.ownedMaps.includes('city') ? 'city' : 'karachi',
       };
     }
   } catch { /* ignore corrupt/old saves */ }
-  return { ...DEFAULTS, quests: newQuests(), ownedRides: [...DEFAULTS.ownedRides], ownedBoards: [], missions: [], unlockedChars: ['sumilee', 'ember'], ownedMaps: [] };
+  return { ...DEFAULTS, quests: newQuests(), ownedRides: [...DEFAULTS.ownedRides], ownedBoards: [], missions: [], unlockedChars: ['sumilee', 'ember'], ownedMaps: [], ownedDogs: ['terrier'] };
 }
 
 /** Erase coins, unlocks and records; the player's settings stay. */
 export function resetProgress(d: SaveData) {
   const { soundEnabled, musicEnabled, quality, language, controls } = d;
-  writeSave({ ...DEFAULTS, quests: newQuests(), ownedRides: [], ownedBoards: [], missions: [], unlockedChars: ['sumilee', 'ember'], ownedMaps: [], soundEnabled, musicEnabled, quality, language, controls });
+  writeSave({ ...DEFAULTS, quests: newQuests(), ownedRides: [], ownedBoards: [], missions: [], unlockedChars: ['sumilee', 'ember'], ownedMaps: [], ownedDogs: ['terrier'], soundEnabled, musicEnabled, quality, language, controls });
 }
 
 export function writeSave(d: SaveData) {
